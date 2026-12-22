@@ -1,0 +1,202 @@
+WEBVTT
+
+00:01.600 --> 00:04.580
+This is the mind of an artificial intelligence.
+
+00:04.580 --> 00:07.300
+People built it, but nobody wrote its thoughts.
+
+00:07.300 --> 00:09.106
+It learned them on its own.
+
+00:09.750 --> 00:12.310
+Inside are billions of numbers.
+
+00:12.310 --> 00:15.201
+One at a time, they mean almost nothing.
+
+00:15.450 --> 00:20.890
+But look from exactly the right direction, and a pattern snaps into place.
+
+00:20.890 --> 00:22.630
+Texas!
+
+00:22.630 --> 00:24.170
+Scientists call this a feature:
+
+00:24.170 --> 00:26.398
+one idea, inside the machine.
+
+00:26.750 --> 00:28.230
+Let's ask it:
+
+00:28.230 --> 00:31.350
+what's the capital of the state that Dallas is in?
+
+00:31.350 --> 00:32.370
+Watch.
+
+00:32.370 --> 00:34.410
+Dallas lights up Texas.
+
+00:34.410 --> 00:36.471
+Texas, plus capital, lights up...
+
+00:36.450 --> 00:37.489
+AI: Austin.
+
+00:37.750 --> 00:40.200
+That chain is called a circuit.
+
+00:40.550 --> 00:42.790
+But is that really how it thinks?
+
+00:42.790 --> 00:44.070
+Let's test it.
+
+00:44.070 --> 00:45.190
+Take out Texas.
+
+00:45.190 --> 00:46.570
+Put in California.
+
+00:46.570 --> 00:47.642
+Now it says...
+
+00:48.350 --> 00:49.902
+AI: Sacramento.
+
+00:51.250 --> 00:54.190
+That's mechanistic interpretability:
+
+00:54.190 --> 00:57.430
+opening up an AI, to see how it really works.
+
+00:58.600 --> 01:01.100
+But why look inside?
+
+01:01.100 --> 01:04.236
+Couldn't we just ask an AI how it thinks?
+
+01:04.286 --> 01:05.566
+Researchers tried.
+
+01:05.566 --> 01:06.886
+They asked an AI:
+
+01:06.886 --> 01:08.806
+what is 36 plus 59?
+
+01:08.806 --> 01:10.306
+It got it right:
+
+01:10.306 --> 01:11.278
+95.
+
+01:11.328 --> 01:13.398
+But how did it get there?
+
+01:13.448 --> 01:15.437
+AI: I carried the one.
+
+01:16.150 --> 01:19.570
+But inside, it did something different.
+
+01:19.570 --> 01:21.830
+One path made a rough guess.
+
+01:21.830 --> 01:24.350
+Another worked out just the last digit.
+
+01:24.350 --> 01:24.870
+Together:
+
+01:24.870 --> 01:26.150
+95.
+
+01:26.150 --> 01:29.046
+And the AI didn't seem to know that about itself.
+
+01:29.808 --> 01:33.768
+So we can't always trust an AI to explain itself.
+
+01:33.768 --> 01:39.645
+Looking inside could help us catch made up answers, or hidden goals, before they do harm.
+
+01:40.442 --> 01:42.502
+And we can learn from it.
+
+01:42.502 --> 01:46.676
+Chess grandmasters have learned new ideas that were found inside a chess AI.
+
+01:47.683 --> 01:50.703
+We are building new kinds of minds.
+
+01:50.703 --> 01:52.346
+Shouldn't we know how they work?
+
+01:57.667 --> 01:59.707
+Claude: So, how was this film made?
+
+01:59.707 --> 02:02.147
+I'm Claude, the AI that made it.
+
+02:02.147 --> 02:04.307
+A person gave me the idea.
+
+02:04.307 --> 02:07.124
+The voice you're hearing is borrowed, from OpenAI.
+
+02:07.508 --> 02:09.108
+There was no camera.
+
+02:09.108 --> 02:14.681
+I wrote more than a thousand lines of code, and a free program called Blender turned them into pictures.
+
+02:15.225 --> 02:17.865
+The ship is just simple shapes:
+
+02:17.865 --> 02:20.225
+stretched balls, tubes, and cones.
+
+02:20.225 --> 02:23.073
+The giant mind is a stack of wavy slices.
+
+02:23.775 --> 02:25.315
+Remember Texas?
+
+02:25.315 --> 02:28.435
+The dots are really scattered at all different distances.
+
+02:28.435 --> 02:31.801
+They only line up from one spot, so that's where I put the camera.
+
+02:32.792 --> 02:35.272
+The words came first.
+
+02:35.272 --> 02:40.013
+I measured when each one is spoken, so every light comes on right on cue.
+
+02:40.558 --> 02:43.078
+My first tries had problems.
+
+02:43.078 --> 02:46.118
+This scan came out as a giant yellow wall.
+
+02:46.118 --> 02:48.098
+These letters looked like concrete.
+
+02:48.098 --> 02:51.658
+So I looked at the pictures, fixed the code, and tried again.
+
+02:52.392 --> 02:54.672
+Even the music is code.
+
+02:54.672 --> 02:58.362
+Every idea has its own note, and the finished circuit is a chord.
+
+03:01.067 --> 03:06.627
+Put it all together, and you get more than four thousand pictures, shown 24 every second.
+
+03:06.627 --> 03:09.544
+So now, you've looked inside this film, too.

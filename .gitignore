@@ -1,0 +1,10 @@
+# rendered pictures and full-size films: too big for GitHub, and the tools make them again
+frames/
+frames-one-minute-ending/
+test-frames/
+out/
+audio/raw/
+audio/mix*.wav
+audio/chapters.txt
+making-of/wall.jpg
+__pycache__/

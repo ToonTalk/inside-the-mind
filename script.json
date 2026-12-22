@@ -1,0 +1,145 @@
+{
+  "title": "Inside the Mind",
+  "model": "gpt-4o-mini-tts",
+  "voices": {
+    "pilot": {
+      "voice": "marin",
+      "instructions": "You are the pilot of a tiny exploration ship in a science fiction film, talking to a teenage audience. Hushed wonder and quiet excitement, warm and natural, crisp American diction. Keep a brisk pace with only short pauses between sentences."
+    },
+    "mind": {
+      "voice": "onyx",
+      "instructions": "You are a vast, calm artificial mind in space. Speak slowly, deep and even, with total certainty."
+    },
+    "claude": {
+      "voice": "cedar",
+      "instructions": "You are the maker of a short animated film, showing a teenage audience how you made it. Friendly, relaxed and a little playful, like the best kind of behind-the-scenes documentary. Clear American diction, brisk pace, only short pauses between sentences."
+    }
+  },
+  "lines": [
+    {
+      "id": "s1",
+      "who": "pilot",
+      "text": "This is the mind of an artificial intelligence. People built it, but nobody wrote its thoughts. It learned them on its own."
+    },
+    {
+      "id": "s2",
+      "who": "pilot",
+      "text": "Inside are billions of numbers. One at a time, they mean almost nothing."
+    },
+    {
+      "id": "s3",
+      "who": "pilot",
+      "text": "But look from exactly the right direction, and a pattern snaps into place. Texas! Scientists call this a feature: one idea, inside the machine."
+    },
+    {
+      "id": "s4a",
+      "who": "pilot",
+      "text": "Let's ask it: what's the capital of the state that Dallas is in? Watch. Dallas lights up Texas. Texas, plus capital, lights up..."
+    },
+    {
+      "id": "m1",
+      "who": "mind",
+      "text": "Austin."
+    },
+    {
+      "id": "s4b",
+      "who": "pilot",
+      "text": "That chain is called a circuit."
+    },
+    {
+      "id": "s5",
+      "who": "pilot",
+      "text": "But is that really how it thinks? Let's test it. Take out Texas. Put in California. Now it says..."
+    },
+    {
+      "id": "m2",
+      "who": "mind",
+      "text": "Sacramento."
+    },
+    {
+      "id": "s6",
+      "who": "pilot",
+      "text": "That's mechanistic interpretability: opening up an AI, to see how it really works."
+    },
+    {
+      "id": "s7a",
+      "who": "pilot",
+      "text": "But why look inside? Couldn't we just ask an AI how it thinks?"
+    },
+    {
+      "id": "s7b",
+      "who": "pilot",
+      "text": "Researchers tried. They asked an AI: what is 36 plus 59? It got it right: 95."
+    },
+    {
+      "id": "s7d",
+      "who": "pilot",
+      "text": "But how did it get there?"
+    },
+    {
+      "id": "m3",
+      "who": "mind",
+      "text": "I carried the one."
+    },
+    {
+      "id": "s7c",
+      "who": "pilot",
+      "text": "But inside, it did something different. One path made a rough guess. Another worked out just the last digit. Together: 95. And the AI didn't seem to know that about itself."
+    },
+    {
+      "id": "s8",
+      "who": "pilot",
+      "text": "So we can't always trust an AI to explain itself. Looking inside could help us catch made up answers, or hidden goals, before they do harm."
+    },
+    {
+      "id": "s9",
+      "who": "pilot",
+      "text": "And we can learn from it. Chess grandmasters have learned new ideas that were found inside a chess AI."
+    },
+    {
+      "id": "s10",
+      "who": "pilot",
+      "text": "We are building new kinds of minds. Shouldn't we know how they work?"
+    },
+    {
+      "id": "k1",
+      "who": "claude",
+      "text": "So, how was this film made? I'm Claude, the AI that made it. A person gave me the idea. The voice you're hearing is borrowed, from OpenAI."
+    },
+    {
+      "id": "k2",
+      "who": "claude",
+      "text": "There was no camera. I wrote more than a thousand lines of code, and a free program called Blender turned them into pictures."
+    },
+    {
+      "id": "k3",
+      "who": "claude",
+      "text": "The ship is just simple shapes: stretched balls, tubes, and cones. The giant mind is a stack of wavy slices."
+    },
+    {
+      "id": "k4",
+      "who": "claude",
+      "text": "Remember Texas? The dots are really scattered at all different distances. They only line up from one spot, so that's where I put the camera."
+    },
+    {
+      "id": "k5",
+      "who": "claude",
+      "text": "The words came first. I measured when each one is spoken, so every light comes on right on cue."
+    },
+    {
+      "id": "k6",
+      "who": "claude",
+      "text": "My first tries had problems. This scan came out as a giant yellow wall. These letters looked like concrete. So I looked at the pictures, fixed the code, and tried again."
+    },
+    {
+      "id": "k7",
+      "who": "claude",
+      "text": "Even the music is code. Every idea has its own note, and the finished circuit is a chord."
+    },
+    {
+      "id": "k8",
+      "who": "claude",
+      "text": "Put it all together, and you get more than four thousand pictures, shown 24 every second. So now, you've looked inside this film, too."
+    }
+  ]
+}

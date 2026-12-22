@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside the Mind</title>
+<meta name="description" content="A short science-fiction film for high school students about how people look inside an artificial intelligence to see how it works.">
+<meta property="og:title" content="Inside the Mind">
+<meta property="og:description" content="A short science-fiction film about how people look inside an artificial intelligence to see how it works.">
+<meta property="og:type" content="video.other">
+<meta property="og:url" content="https://toontalk.github.io/inside-the-mind/">
+<meta property="og:image" content="https://toontalk.github.io/inside-the-mind/film/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23060a10'/%3E%3Cg stroke='%23f2a33a' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 7h9M8 11h17M6 15h20M6 19h20M9 23h9M21 23h4'/%3E%3C/g%3E%3Ccircle cx='15' cy='15' r='2.6' fill='%23bfeaff'/%3E%3C/svg%3E">
+<style>
+:root {
+  --space: #060a10; --deep: #0d141d; --rule: #24303d;
+  --text: #ece7df; --quiet: #a9b0b8; --amber: #f2a33a; --engine: #bfeaff;
+  --face: Bahnschrift, "DIN Alternate", "Barlow", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--space); color: var(--text); font: 18px/1.55 var(--face); }
+.wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
+.text { max-width: 40rem; }
+a { color: var(--engine); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--engine); outline-offset: 3px; }
+header { padding: 44px 0 24px; }
+h1 { margin: 0; font-size: clamp(2.5rem, 7vw, 4.6rem); line-height: 1; letter-spacing: -0.015em; font-weight: 600; text-wrap: balance; }
+header p { margin: 14px 0 0; color: var(--quiet); font-size: 1.15rem; text-wrap: pretty; }
+h2 { margin: 0 0 18px; font-size: 1.7rem; line-height: 1.2; font-weight: 600; text-wrap: balance; }
+h3 { margin: 0 0 4px; font-size: 1.2rem; line-height: 1.3; font-weight: 600; }
+button { font: inherit; color: inherit; cursor: pointer; }
+video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 6px; }
+
+/* the three parts of the film, each as wide as it is long */
+.parts { display: flex; gap: 4px; margin-top: 12px; }
+.parts button { flex: var(--len) 1 0; min-width: 0; min-height: 44px; text-align: left; padding: 10px 2px 6px; background: none; border: 0; }
+.parts i { display: block; height: 5px; margin-bottom: 8px; border-radius: 3px; background: linear-gradient(to right, var(--amber) var(--at, 0%), var(--rule) var(--at, 0%)); }
+.parts span { display: block; line-height: 1.3; }
+.parts small { color: var(--quiet); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.parts button:hover span { color: var(--amber); }
+.which { margin: 14px 0 0; color: var(--quiet); font-size: 1rem; }
+.which button { background: none; border: 0; padding: 6px 0; color: var(--engine); text-decoration: underline; text-underline-offset: 3px; }
+
+section { padding: 64px 0 0; }
+.ideas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.ideas button { display: block; width: 100%; padding: 0; margin-bottom: 14px; border: 0; background: none; border-radius: 6px; }
+.ideas img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 6px; transition: filter 0.2s; }
+.ideas button:hover img { filter: brightness(1.25); }
+.ideas p { margin: 0; color: var(--quiet); text-wrap: pretty; }
+@media (max-width: 760px) { .ideas { grid-template-columns: 1fr; gap: 32px; } body { font-size: 17px; } header { padding-top: 28px; } }
+@media (prefers-reduced-motion: reduce) { .ideas img { transition: none; } }
+
+details { border-top: 1px solid var(--rule); }
+details:last-of-type { border-bottom: 1px solid var(--rule); }
+summary { padding: 14px 0; cursor: pointer; font-size: 1.1rem; }
+summary:hover { color: var(--amber); }
+details > div { padding: 0 0 18px; color: var(--quiet); }
+details p, details ul { margin: 0 0 12px; }
+details h3 { color: var(--text); margin: 20px 0 8px; }
+details b { color: var(--text); font-weight: 600; }
+.lead { margin: 0 0 20px; }
+footer { padding: 64px 0 56px; color: var(--quiet); }
+footer p { margin: 0 0 10px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Inside the Mind</h1>
+    <p class="text">A science-fiction film about looking inside an artificial intelligence to see how it works. Made for high school students.</p>
+  </header>
+
+  <video id="film" controls playsinline preload="metadata" poster="film/poster.jpg" src="film/inside-the-mind.mp4">
+    <track kind="captions" srclang="en" label="English" src="film/inside-the-mind.vtt">
+    <a href="film/inside-the-mind.mp4">Download the film</a>
+  </video>
+  <div class="parts" id="parts">
+    <button type="button" data-from="0" data-to="58" style="--len:58"><i></i><span>Inside the mind</span><small>0:00</small></button>
+    <button type="button" data-from="58" data-to="115.67" style="--len:57.67"><i></i><span>Why look inside?</span><small>0:58</small></button>
+    <button type="button" data-from="115.67" data-to="193.62" style="--len:77.95"><i></i><span>How it was made</span><small>1:55</small></button>
+  </div>
+  <p class="which"><span id="now">The whole film is 3 minutes 14 seconds.</span> <button type="button" id="swap">Watch the one-minute version</button></p>
+
+  <section>
+    <h2>Three ideas in the film</h2>
+    <div class="ideas">
+      <div><button type="button" data-seek="15.25" aria-label="Play the film where it finds a feature"><img src="film/stills/feature.jpg" width="960" height="540" alt="Glowing dots line up to form the shape of Texas in front of a small spaceship."></button>
+        <h3>A feature</h3><p>A pattern inside the AI that stands for one idea, such as Texas.</p></div>
+      <div><button type="button" data-seek="26.5" aria-label="Play the film where it follows a circuit"><img src="film/stills/circuit.jpg" width="960" height="540" alt="Light runs from a stand marked Dallas to one marked Texas, then on to a sign that says Austin. A second path comes from a stand marked Capital."></button>
+        <h3>A circuit</h3><p>Ideas that set each other off, one after another: Dallas, then Texas, then Austin.</p></div>
+      <div><button type="button" data-seek="40.25" aria-label="Play the film where it runs a test"><img src="film/stills/test.jpg" width="960" height="540" alt="The answer sign now says Sacramento."></button>
+        <h3>A test</h3><p>Swap Texas for California. The answer turns into Sacramento, so the circuit really was doing the work.</p></div>
+    </div>
+  </section>
+
+  <section class="text">
+    <h2>How much of it is true?</h2>
+    <p class="lead">There is no tiny spaceship. But the experiments happened, and people did them to real AIs.</p>
+    <details><summary>Dallas, Texas and Austin</summary><div>
+      <p>This is a real experiment on an AI called Claude 3.5 Haiku. It was given “Fact: the capital of the state containing Dallas is” and said Austin. When the researchers swapped in California, it said Sacramento.</p>
+      <p>The film makes it simpler than it was. There is also a shortcut that goes straight from Dallas to Austin, and each stand in the film was really a group of related features. The method gives a clear picture for only about a quarter of the questions the researchers tried.</p>
+      <p><a href="https://transformer-circuits.pub/2025/attribution-graphs/biology.html">Read the study: On the Biology of a Large Language Model</a> (Anthropic, 2025)</p></div></details>
+    <details><summary>The dots that turn into Texas</summary><div>
+      <p>Real features don’t look like maps. A feature is a direction among thousands of numbers, and no one can picture that. Dots that line up from only one spot are a way to imagine it.</p></div></details>
+    <details><summary>36 + 59, and the wrong explanation</summary><div>
+      <p>This comes from the same study. One path inside the AI worked out roughly how big the answer was, and another worked out that it ended in 5. When asked how it did the sum, the AI described carrying the 1, the way it is taught in school.</p></div></details>
+    <details><summary>Catching made-up answers and hidden goals</summary><div>
+      <p>So far this is mostly a hope, which is why the film says “could help”. Researchers have <a href="https://www.anthropic.com/research/tracing-thoughts-language-model">traced a circuit involved in made-up answers</a>. In another study, they <a href="https://www.anthropic.com/research/auditing-hidden-objectives">hid a goal in an AI on purpose</a>, and three of four teams found it. Looking inside helped one of those teams.</p></div></details>
+    <details><summary>Chess ideas from an AI</summary><div>
+      <p>Four chess grandmasters got better at puzzles built from ideas found inside AlphaZero, a chess AI. That is a real result from a small study. The chess position in the film is made up.</p>
+      <p><a href="https://arxiv.org/abs/2310.16410">Read the study</a> (Schut and others, 2023)</p></div></details>
+  </section>
+
+  <section class="text">
+    <h2>Read the words</h2>
+    <details><summary>Everything said in the film</summary><div>
+      <h3>Inside the mind</h3>
+      <p><b>Narrator:</b> This is the mind of an artificial intelligence. People built it, but nobody wrote its thoughts. It learned them on its own.</p>
+      <p>Inside are billions of numbers. One at a time, they mean almost nothing.</p>
+      <p>But look from exactly the right direction, and a pattern snaps into place. Texas! Scientists call this a feature: one idea, inside the machine.</p>
+      <p>Let's ask it: what's the capital of the state that Dallas is in? Watch. Dallas lights up Texas. Texas, plus capital, lights up...</p>
+      <p><b>The AI:</b> Austin.</p>
+      <p><b>Narrator:</b> That chain is called a circuit.</p>
+      <p>But is that really how it thinks? Let's test it. Take out Texas. Put in California. Now it says...</p>
+      <p><b>The AI:</b> Sacramento.</p>
+      <p><b>Narrator:</b> That's mechanistic interpretability: opening up an AI, to see how it really works.</p>
+      <h3>Why look inside?</h3>
+      <p><b>Narrator:</b> But why look inside? Couldn't we just ask an AI how it thinks?</p>
+      <p>Researchers tried. They asked an AI: what is 36 plus 59? It got it right: 95.</p>
+      <p>But how did it get there?</p>
+      <p><b>The AI:</b> I carried the one.</p>
+      <p><b>Narrator:</b> But inside, it did something different. One path made a rough guess. Another worked out just the last digit. Together: 95. And the AI didn't seem to know that about itself.</p>
+      <p>So we can't always trust an AI to explain itself. Looking inside could help us catch made up answers, or hidden goals, before they do harm.</p>
+      <p>And we can learn from it. Chess grandmasters have learned new ideas that were found inside a chess AI.</p>
+      <p>We are building new kinds of minds. Shouldn't we know how they work?</p>
+      <h3>How it was made</h3>
+      <p><b>Claude:</b> So, how was this film made? I'm Claude, the AI that made it. A person gave me the idea. The voice you're hearing is borrowed, from OpenAI.</p>
+      <p>There was no camera. I wrote more than a thousand lines of code, and a free program called Blender turned them into pictures.</p>
+      <p>The ship is just simple shapes: stretched balls, tubes, and cones. The giant mind is a stack of wavy slices.</p>
+      <p>Remember Texas? The dots are really scattered at all different distances. They only line up from one spot, so that's where I put the camera.</p>
+      <p>The words came first. I measured when each one is spoken, so every light comes on right on cue.</p>
+      <p>My first tries had problems. This scan came out as a giant yellow wall. These letters looked like concrete. So I looked at the pictures, fixed the code, and tried again.</p>
+      <p>Even the music is code. Every idea has its own note, and the finished circuit is a chord.</p>
+      <p>Put it all together, and you get more than four thousand pictures, shown 24 every second. So now, you've looked inside this film, too.</p>
+    </div></details>
+  </section>
+
+  <footer class="text">
+    <p>Idea: Ken Kahn. Words, code and music: Claude, an AI made by Anthropic. Voices: AI voices from OpenAI. Pictures: Blender, a free 3D program. This is not an official Anthropic film.</p>
+    <p>Download the <a href="film/inside-the-mind.mp4" download>whole film</a> (66 MB) or the <a href="film/inside-the-mind-one-minute.mp4" download>one-minute version</a> (24 MB). The <a href="https://github.com/ToonTalk/inside-the-mind">code that makes the film</a> is on GitHub.</p>
+  </footer>
+</main>
+<script>
+const film = document.getElementById('film'), parts = document.getElementById('parts'), swap = document.getElementById('swap'), now = document.getElementById('now');
+let short = false;
+
+// Move to a time and play. Before the film has loaded, wait until it knows its length.
+function playFrom(t) {
+  const go = () => { film.currentTime = t; film.play().catch(() => {}); };
+  if (film.readyState >= 1) go(); else { film.addEventListener('loadedmetadata', go, { once: true }); film.load(); }
+  film.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+parts.addEventListener('click', e => { const b = e.target.closest('button'); if (b) playFrom(+b.dataset.from); });
+document.querySelectorAll('[data-seek]').forEach(b => b.addEventListener('click', () => playFrom(+b.dataset.seek)));
+film.addEventListener('timeupdate', () => {
+  for (const b of parts.children) {
+    const u = Math.min(1, Math.max(0, (film.currentTime - b.dataset.from) / (b.dataset.to - b.dataset.from)));
+    b.style.setProperty('--at', (u * 100).toFixed(1) + '%');
+  }
+});
+
+// The one-minute version has only the first part, so it needs no list of parts.
+swap.addEventListener('click', () => {
+  short = !short;
+  const name = 'film/inside-the-mind' + (short ? '-one-minute' : ''), old = film.querySelector('track'), showing = film.textTracks[0] && film.textTracks[0].mode === 'showing';
+  const track = document.createElement('track'); track.kind = 'captions'; track.srclang = 'en'; track.label = 'English'; track.src = name + '.vtt';
+  old.replaceWith(track); film.src = name + '.mp4'; film.load(); if (showing) track.track.mode = 'showing';
+  parts.hidden = short; parts.style.display = short ? 'none' : '';
+  now.textContent = short ? 'This version is one minute long.' : 'The whole film is 3 minutes 14 seconds.';
+  swap.textContent = short ? 'Watch the whole film' : 'Watch the one-minute version';
+});
+</script>
+</body>
+</html>
