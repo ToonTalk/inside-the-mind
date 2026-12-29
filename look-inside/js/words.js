@@ -27,9 +27,15 @@ const Words = (() => {
     }
     return out;
   }
-  const marks = { scene: () => null, tiny: () => null, program: () => null };         // filled in by films.js, lab.js and guide.js
+  // Some AIs write the numbers of facts and scenes into their sentences, as in [F2, F4] or [mind-04]: the first becomes a link to the source, once for each source, the second a link to that moment of the film
+  function tidy(text) {
+    const seen = new Set([...text.matchAll(/\]\((https:[^)\s]+)\)/g)].map(m => m[1]));
+    return text.replace(/(?<!\[)[ \t]*[[(]\s*(F\d+(?:\s*(?:,|and)\s*F\d+)*)\s*[\])](?!\()/g, (_, L) => { const U = [...new Set(L.match(/F\d+/g).map(f => marks.fact(f)).filter(u => u && !seen.has(u)))]; U.forEach(u => seen.add(u)); return U.map(u => ` ([source](${u}))`).join(''); })
+      .replace(/(?<!\[)[ \t]*[[(](mind-\d+)[\])](?![\](])/g, (_, id) => { const m = marks.moment(id); return m ? ` ([${m[0]}](${m[1]}))` : ''; }).replace(/\]\(\/?#(ask|mind|film)\)/g, '](#$1)');
+  }
+  const marks = { fact: () => null, moment: () => null, scene: () => null, tiny: () => null, program: () => null };         // filled in by films.js, lab.js and guide.js
   function show(box, text) {
-    const parts = text.replace(/\[\[[^\]]*$/, '').split(/\[\[([^\]\n]+)\]\]/), kids = []; let run = '';
+    const parts = tidy(text.replace(/\[\[[^\]]*$/, '')).split(/\[\[([^\]\n]+)\]\]/), kids = []; let run = '';
     const flush = () => { kids.push(...blocks(run)); run = ''; };
     parts.forEach((p, i) => {
       if (i % 2 === 0) { run += p; return; }

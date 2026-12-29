@@ -6,7 +6,7 @@ const FILM = 'https://toontalk.github.io/inside-the-mind/', CODE = 'https://gith
 const Guide = (() => {
   let helper = null, changed = [];                                // helper = { name, ask(turns, options), save? }
   const sceneLines = () => Data.scenes.map(s => `${s.id} ${clock(s.t)} | SEEN: ${s.seen} | SAID: ${s.said.map(([w, t]) => `${w}: "${t}"`).join(' ')}`).join('\n');
-  const self_ = () => helper?.name === 'Claude' || !helper ? 'You are Claude, an AI made by Anthropic, and you made this film, so "how did you ..." is about you; say "I" when you speak of making it.' : `You are ${helper.name}. You did not make this film: Claude, an AI made by Anthropic, did, so say "Claude" when you speak of making it, and answer "how did you ..." that way.`;
+  const self_ = () => helper?.name === 'Claude' || !helper ? 'You are Claude, an AI made by Anthropic, and you made this film, so "how did you ..." is about you; say "I" when you speak of making it.' : `You are ${helper.name}, an AI made by ${{ Gemini: 'Google', ChatGPT: 'OpenAI' }[helper.name] || 'another company'}; you are not Claude. You did not make this film: Claude, an AI made by Anthropic, did, so say "Claude" when you speak of making it, and answer "how did you ..." that way.`;
   const CHECK = `CHECK YOUR ANSWER BEFORE YOU GIVE IT
 1. It answers the question that was asked, in the sense the student meant. If they found something weak or untrue in the film, say so plainly and say what is weak; do not explain it away.
 2. Everything it says about a real study stands in the facts, or is common knowledge in computer science that you are sure of. It does not mix up the three: the real study, the film's picture of it, and the tiny mind on this page.
@@ -44,7 +44,7 @@ SCENES (id, time, what is seen, who says what)
 
 ${sceneLines()}
 
-${CHECK}`;
+${CHECK}${helper?.more?.ask || ''}`;
   const words = q => String(q).toLowerCase().match(/[\p{L}\d_]{2,}/gu) || [];
   async function programs() { if (!Data.programs) Data.programs = fetch('data/programs.json').then(r => { if (!r.ok) throw new Error('the programs could not be loaded'); return r.json(); }).catch(e => { Data.programs = null; throw e; }); return Data.programs; }
   const near = (l, W) => { if (l.length <= 260) return l; const k = Math.min(...W.map(w => l.toLowerCase().indexOf(w)).filter(i => i >= 0)), a = Math.max(0, Math.min(k - 90, l.length - 256)); return (a ? '... ' : '') + l.slice(a, a + 256) + (a + 256 < l.length ? ' ...' : ''); };        // the part of a long line around the first word that was found
@@ -83,6 +83,7 @@ ${CHECK}`;
       try { const r = await t.execute(input || {}); note.result = typeof r === 'string' ? r : JSON.stringify(r); return r; } catch (e) { note.result = 'Not possible: ' + (e?.message || e); throw new Error(e?.message || 'that did not work'); } finally { onTool?.(note); } } }));
     return helper.ask(last, { tools: T, onText, signal, json });
   }
+  Words.marks.fact = f => Data.facts[f]?.link || null;
   Words.marks.program = p => { const m = /^([\w./-]+?\.(?:py|sh|json|js))(?::(\d+))?$/.exec(p); return m && !m[1].includes('..') ? el('a', { href: CODE + m[1] + (m[2] ? '#L' + m[2] : ''), target: '_blank', rel: 'noopener' }, m[1].split('/').slice(-1)[0]) : null; };
   const NAMES = { ask_tiny_mind: i => `Asked the tiny mind about ${i.about}${i.take_out || i.put_in ? `, with ${[i.take_out && i.take_out + ' out', i.put_in && i.put_in + ' in'].filter(Boolean).join(' and ')}` : ''}`, find_idea: i => `Looked for an idea shared by ${[].concat(i.cities || []).join(', ').slice(0, 90)}`, search_programs: i => `Looked in the programs for "${i.words}"`, read_program: i => `Read ${String(i.path).split('/').slice(-1)[0]}`, write_in_notebook: () => 'Wrote your words in the notebook' };
   const did = n => (NAMES[n.name] || (() => n.name))(n.input || {});

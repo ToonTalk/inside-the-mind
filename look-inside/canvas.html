@@ -248,9 +248,15 @@ const Words = (() => {
     }
     return out;
   }
-  const marks = { scene: () => null, tiny: () => null, program: () => null };         // filled in by films.js, lab.js and guide.js
+  // Some AIs write the numbers of facts and scenes into their sentences, as in [F2, F4] or [mind-04]: the first becomes a link to the source, once for each source, the second a link to that moment of the film
+  function tidy(text) {
+    const seen = new Set([...text.matchAll(/\]\((https:[^)\s]+)\)/g)].map(m => m[1]));
+    return text.replace(/(?<!\[)[ \t]*[[(]\s*(F\d+(?:\s*(?:,|and)\s*F\d+)*)\s*[\])](?!\()/g, (_, L) => { const U = [...new Set(L.match(/F\d+/g).map(f => marks.fact(f)).filter(u => u && !seen.has(u)))]; U.forEach(u => seen.add(u)); return U.map(u => ` ([source](${u}))`).join(''); })
+      .replace(/(?<!\[)[ \t]*[[(](mind-\d+)[\])](?![\](])/g, (_, id) => { const m = marks.moment(id); return m ? ` ([${m[0]}](${m[1]}))` : ''; }).replace(/\]\(\/?#(ask|mind|film)\)/g, '](#$1)');
+  }
+  const marks = { fact: () => null, moment: () => null, scene: () => null, tiny: () => null, program: () => null };         // filled in by films.js, lab.js and guide.js
   function show(box, text) {
-    const parts = text.replace(/\[\[[^\]]*$/, '').split(/\[\[([^\]\n]+)\]\]/), kids = []; let run = '';
+    const parts = tidy(text.replace(/\[\[[^\]]*$/, '')).split(/\[\[([^\]\n]+)\]\]/), kids = []; let run = '';
     const flush = () => { kids.push(...blocks(run)); run = ''; };
     parts.forEach((p, i) => {
       if (i % 2 === 0) { run += p; return; }
@@ -333,7 +339,7 @@ const FILM = 'https://toontalk.github.io/inside-the-mind/', CODE = 'https://gith
 const Guide = (() => {
   let helper = null, changed = [];                                // helper = { name, ask(turns, options), save? }
   const sceneLines = () => Data.scenes.map(s => `${s.id} ${clock(s.t)} | SEEN: ${s.seen} | SAID: ${s.said.map(([w, t]) => `${w}: "${t}"`).join(' ')}`).join('\n');
-  const self_ = () => helper?.name === 'Claude' || !helper ? 'You are Claude, an AI made by Anthropic, and you made this film, so "how did you ..." is about you; say "I" when you speak of making it.' : `You are ${helper.name}. You did not make this film: Claude, an AI made by Anthropic, did, so say "Claude" when you speak of making it, and answer "how did you ..." that way.`;
+  const self_ = () => helper?.name === 'Claude' || !helper ? 'You are Claude, an AI made by Anthropic, and you made this film, so "how did you ..." is about you; say "I" when you speak of making it.' : `You are ${helper.name}, an AI made by ${{ Gemini: 'Google', ChatGPT: 'OpenAI' }[helper.name] || 'another company'}; you are not Claude. You did not make this film: Claude, an AI made by Anthropic, did, so say "Claude" when you speak of making it, and answer "how did you ..." that way.`;
   const CHECK = `CHECK YOUR ANSWER BEFORE YOU GIVE IT
 1. It answers the question that was asked, in the sense the student meant. If they found something weak or untrue in the film, say so plainly and say what is weak; do not explain it away.
 2. Everything it says about a real study stands in the facts, or is common knowledge in computer science that you are sure of. It does not mix up the three: the real study, the film's picture of it, and the tiny mind on this page.
@@ -371,7 +377,7 @@ SCENES (id, time, what is seen, who says what)
 
 ${sceneLines()}
 
-${CHECK}`;
+${CHECK}${helper?.more?.ask || ''}`;
   const words = q => String(q).toLowerCase().match(/[\p{L}\d_]{2,}/gu) || [];
   async function programs() { if (!Data.programs) Data.programs = fetch('data/programs.json').then(r => { if (!r.ok) throw new Error('the programs could not be loaded'); return r.json(); }).catch(e => { Data.programs = null; throw e; }); return Data.programs; }
   const near = (l, W) => { if (l.length <= 260) return l; const k = Math.min(...W.map(w => l.toLowerCase().indexOf(w)).filter(i => i >= 0)), a = Math.max(0, Math.min(k - 90, l.length - 256)); return (a ? '... ' : '') + l.slice(a, a + 256) + (a + 256 < l.length ? ' ...' : ''); };        // the part of a long line around the first word that was found
@@ -410,6 +416,7 @@ ${CHECK}`;
       try { const r = await t.execute(input || {}); note.result = typeof r === 'string' ? r : JSON.stringify(r); return r; } catch (e) { note.result = 'Not possible: ' + (e?.message || e); throw new Error(e?.message || 'that did not work'); } finally { onTool?.(note); } } }));
     return helper.ask(last, { tools: T, onText, signal, json });
   }
+  Words.marks.fact = f => Data.facts[f]?.link || null;
   Words.marks.program = p => { const m = /^([\w./-]+?\.(?:py|sh|json|js))(?::(\d+))?$/.exec(p); return m && !m[1].includes('..') ? el('a', { href: CODE + m[1] + (m[2] ? '#L' + m[2] : ''), target: '_blank', rel: 'noopener' }, m[1].split('/').slice(-1)[0]) : null; };
   const NAMES = { ask_tiny_mind: i => `Asked the tiny mind about ${i.about}${i.take_out || i.put_in ? `, with ${[i.take_out && i.take_out + ' out', i.put_in && i.put_in + ' in'].filter(Boolean).join(' and ')}` : ''}`, find_idea: i => `Looked for an idea shared by ${[].concat(i.cities || []).join(', ').slice(0, 90)}`, search_programs: i => `Looked in the programs for "${i.words}"`, read_program: i => `Read ${String(i.path).split('/').slice(-1)[0]}`, write_in_notebook: () => 'Wrote your words in the notebook' };
   const did = n => (NAMES[n.name] || (() => n.name))(n.input || {});
@@ -494,10 +501,27 @@ const Models = (() => {
       }
       throw { code: 'empty_completion' };
     }
-    return { name: company, model: () => good, send,
+    return { name: company, model: () => good, send, ...(company === 'Claude' ? {} : { more: MORE }),
       async ask(turns, o) { if (!o.json) return run(turns, o, false); for (let k = 0; k < 2; k++) { const t = await run(turns, o, true); try { return JSON.parse(/[[{][^]*[\]}]/.exec(t)[0]); } catch { /* once more */ } } throw { code: 'invalid_json' }; },
       async save(filename, text) { const u = URL.createObjectURL(new Blob([text], { type: 'text/markdown' })), a = el('a', { href: u, download: filename }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); } };
   }
+  // What the first real answers of Gemini got wrong (29 December 2026), as extra rules for every AI that did not make the film
+  const MORE = {
+    ask: `
+
+WATCH OUT FOR THESE: earlier answers got them wrong
+- Whether an AI is awake, feels or has an inner life: nobody knows, and that holds for you, too. Say why asking you does not settle it. Never add a verdict such as "I do not have feelings".
+- A try of the tiny mind belongs only under an answer about the tiny mind itself, or about swapping one idea for another. Not under answers about feelings, lies, teachers, voices, sums or Paris. Most answers end with their last sentence.
+- Do not say anything about how real AIs work that the facts do not say. If they are silent, say that you do not know, or that it is general knowledge.
+- If the student doubts the film or finds something weak in it, say first what is right about the objection.
+- Give the reason, not only the claim, in 50 to 130 words. No fact numbers and no scene ids in your sentences.`,
+    partner: `
+
+WATCH OUT FOR THESE: earlier answers got them wrong
+- The student says "maybe it is the recipe book": do not say that it works, and do not write it down. A recipe book was written by somebody and anyone can read it; nobody wrote what is inside an AI. Say that, and ask what in their world gets good by practice.
+- Say why an idea fits an AI ("one bubble tells you nothing, like one number"), not "that works for the feature". The student does not think in the names of the notebook's places.
+- Never ask the same question twice. If it was not answered, ask a smaller one, or offer two or three very short possibilities.
+- Write into the notebook what belongs to the film ("a bakery"), not what belongs to the student's own life.` };
   const canvas = /\.usercontent\.goog(:\d+)?$/.test(location.origin);      // a Canvas is a blob: page, so its address has no host name; the origin has
   let why = '';
   async function onCanvas() {                                     // one tiny question tells whether Gemini answers here; only a refusal counts as no
@@ -530,6 +554,7 @@ const Films = (() => {
     $('#tryask').replaceChildren(...TRY[P].map(q => el('button', { type: 'button', onclick: () => Main.ask(q) }, q)));
   }
   const step = d => { const i = Data.scenes.findIndex(s => s.id === at) + d; if (Data.scenes[i]) choose(Data.scenes[i].id); };
+  Words.marks.moment = id => { const s = Data.byId[id]; return s ? [`${clock(s.t)} in the film`, link(s)] : null; };
   Words.marks.scene = id => { const s = Data.byId[id]; if (!s) return null; const words = s.said.map(x => x[1]).join(' '); return el('div', { class: 'card' }, el('img', { src: picture(id), alt: s.seen, width: 960, height: 540 }), el('div', {}, el('small', {}, `Inside the Mind, ${clock(s.t)}`), el('p', {}, words.length > 150 ? words.slice(0, 147).replace(/\s+\S*$/, '') + ' …' : words), el('a', { href: link(s), target: '_blank', rel: 'noopener' }, 'Watch it'), el('button', { type: 'button', onclick: () => { Main.go('ask'); choose(id); $('.stage').scrollIntoView({ behavior: 'smooth' }); } }, 'Open it above'))); };
   function start() { const k = keep.get('scene', at); at = Data.byId[k] ? k : at; $('#stripback').onclick = () => step(-1); $('#stripon').onclick = () => step(1); $('#strip').addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); $(`#strip [data-id="${at}"]`)?.focus({ preventScroll: true }); } }); strip(); draw(); center(true); }
   function find(text) {                                          // the search used when no AI can answer
@@ -614,7 +639,7 @@ const Lab = (() => {
   }
   // [[tiny mind Dallas capital, out Texas, in California]]
   Words.marks.tiny = mark => {
-    const [head, ...rest] = mark.split(','), k = Mind.QUESTIONS.find(w => new RegExp(`\\b${w}\\b`, 'i').test(head)) || 'capital', x = near(SUBJECTS, head.replace(new RegExp(`\\b(${k}|of|'s)\\b`, 'gi'), '').trim()), get = w => { const m = rest.map(r => new RegExp(`^\\s*${w}\\s+(.+)$`, 'i').exec(r)).find(Boolean); return m ? near([...STATES.map(s => s.name), ...Object.keys(ideas)], m[1]) || null : ''; }, o = get('out'), i = get('in'); if (!x || o === null || i === null || !net) return null;
+    const [head, ...rest] = mark.replace(/,\s*strength\s+[\d.]+/i, '').replace(/,\s*(?:take|taking|with|without)\s+(?:out\s+)?/gi, ', out ').replace(/,\s*(?:put|putting)\s+(?:in\s+)?/gi, ', in ').split(','), k = Mind.QUESTIONS.find(w => new RegExp(`\\b${w}\\b`, 'i').test(head)) || 'capital', x = near(SUBJECTS, head.replace(new RegExp(`\\b(${k}|of|'s)\\b`, 'gi'), '').trim()), get = w => { const m = rest.map(r => new RegExp(`^\\s*${w}\\s+(.+)$`, 'i').exec(r)).find(Boolean); return m ? near([...STATES.map(s => s.name), ...Object.keys(ideas)], m[1]) || null : ''; }, o = get('out'), i = get('in'); if (!x || o === null || i === null || !net || rest.some(r => !/^\s*(out|in)\s/i.test(r))) return null;          // a mark that is only half understood would show something else than the sentence says
     const r = Mind.run(net, x, k, change(o, i, 1, [])), was = Mind.run(net, x, k).says; return el('div', { class: 'mini' }, el('p', {}, wording(x, k), o || i ? ` With ${[o && o + ' taken out', i && i + ' put in'].filter(Boolean).join(' and ')}:` : ''), el('p', {}, el('b', {}, r.says), ` ${pct(r.sure)} sure`, o || i ? `. Before: ${was}` : ''), el('button', { type: 'button', onclick: () => { about = x; q = k; out = o; into = i; much = 1; off = []; draw(); Main.go('mind'); } }, 'Open it in the tiny mind'));
   };
   function start(made) {
@@ -660,7 +685,7 @@ WHAT EVERY VERSION NEEDS (the places in the notebook)
 ${F.map(([id, q, h, X]) => `[${id}] ${q} ${h} In the film: ${X.map(x => x[1]).join(' / ')}`).join('\n')}
 
 HOLD THE STORY TO THE TRUTH
-- Nobody wrote what is inside; it came from training. If in their world somebody built or hid the ideas there on purpose, point that out and ask how else they got there.
+- Nobody wrote what is inside; it came from training. If in their world somebody built or hid the ideas there on purpose, point that out and ask how else they got there. The same goes for a recipe book, a manual, a program or a library that holds the answers: somebody wrote it. Say what such a picture gets right and what it gets wrong, and ask what in their world gets good by practice.
 - An idea is spread over many small things, and each small thing takes part in many ideas. One drawer labeled "Texas" is not how it is. A picture may simplify this, if it says so under [limits].
 - The heart is the test: a guess about the inside, a change made inside (not a new question from outside), a prediction, and the result. If the story only looks and never changes anything, ask how they could be sure.
 - What an AI says about itself is not proof of what happens inside.
@@ -678,7 +703,7 @@ CHECK YOUR ANSWER BEFORE YOU GIVE IT
 1. If the student has just said something untrue about AIs, that comes first.
 2. What the student has just told you stands in the right place of the notebook now, in their words.
 3. It says in particular what works, in a few words, and asks exactly one question, about the next thing the film needs.
-4. No small talk, no exclamation marks, and nothing of the plot made up by you.`;
+4. No small talk, no exclamation marks, and nothing of the plot made up by you.${Guide.helper()?.more?.partner || ''}`;
   let talk, wrote = [].concat(keep.get('wrote', []) || []);        // the lines that the AI put into the notebook: only these may it take out again
   const stem = w => w.toLowerCase().replace(/[^\p{L}\d]/gu, '').replace(/(ing|ed|es|s)$/, '');
   const TOOLS = [Guide.TOOLS[0], Guide.TOOLS[1], { name: 'write_in_notebook', description: "Puts the student's own words into a place of the notebook, below anything that stands there already, or instead of words that you wrote there earlier and that the student has given up. Refused if the words are not the student's, or stand there already.", inputSchema: { type: 'object', properties: { place: { type: 'string', enum: ['title', ...F.map(f => f[0])] }, words: { type: 'string', description: 'What the student said, in their words, shortened' }, instead_of: { type: 'string', description: 'Only when the student has changed their mind: a whole line that you wrote in this place earlier, exactly as it stands there' } }, required: ['place', 'words'] },

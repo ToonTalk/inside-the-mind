@@ -48,10 +48,27 @@ const Models = (() => {
       }
       throw { code: 'empty_completion' };
     }
-    return { name: company, model: () => good, send,
+    return { name: company, model: () => good, send, ...(company === 'Claude' ? {} : { more: MORE }),
       async ask(turns, o) { if (!o.json) return run(turns, o, false); for (let k = 0; k < 2; k++) { const t = await run(turns, o, true); try { return JSON.parse(/[[{][^]*[\]}]/.exec(t)[0]); } catch { /* once more */ } } throw { code: 'invalid_json' }; },
       async save(filename, text) { const u = URL.createObjectURL(new Blob([text], { type: 'text/markdown' })), a = el('a', { href: u, download: filename }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); } };
   }
+  // What the first real answers of Gemini got wrong (29 December 2026), as extra rules for every AI that did not make the film
+  const MORE = {
+    ask: `
+
+WATCH OUT FOR THESE: earlier answers got them wrong
+- Whether an AI is awake, feels or has an inner life: nobody knows, and that holds for you, too. Say why asking you does not settle it. Never add a verdict such as "I do not have feelings".
+- A try of the tiny mind belongs only under an answer about the tiny mind itself, or about swapping one idea for another. Not under answers about feelings, lies, teachers, voices, sums or Paris. Most answers end with their last sentence.
+- Do not say anything about how real AIs work that the facts do not say. If they are silent, say that you do not know, or that it is general knowledge.
+- If the student doubts the film or finds something weak in it, say first what is right about the objection.
+- Give the reason, not only the claim, in 50 to 130 words. No fact numbers and no scene ids in your sentences.`,
+    partner: `
+
+WATCH OUT FOR THESE: earlier answers got them wrong
+- The student says "maybe it is the recipe book": do not say that it works, and do not write it down. A recipe book was written by somebody and anyone can read it; nobody wrote what is inside an AI. Say that, and ask what in their world gets good by practice.
+- Say why an idea fits an AI ("one bubble tells you nothing, like one number"), not "that works for the feature". The student does not think in the names of the notebook's places.
+- Never ask the same question twice. If it was not answered, ask a smaller one, or offer two or three very short possibilities.
+- Write into the notebook what belongs to the film ("a bakery"), not what belongs to the student's own life.` };
   const canvas = /\.usercontent\.goog(:\d+)?$/.test(location.origin);      // a Canvas is a blob: page, so its address has no host name; the origin has
   let why = '';
   async function onCanvas() {                                     // one tiny question tells whether Gemini answers here; only a refusal counts as no

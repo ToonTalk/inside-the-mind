@@ -13,6 +13,7 @@ const Films = (() => {
     $('#tryask').replaceChildren(...TRY[P].map(q => el('button', { type: 'button', onclick: () => Main.ask(q) }, q)));
   }
   const step = d => { const i = Data.scenes.findIndex(s => s.id === at) + d; if (Data.scenes[i]) choose(Data.scenes[i].id); };
+  Words.marks.moment = id => { const s = Data.byId[id]; return s ? [`${clock(s.t)} in the film`, link(s)] : null; };
   Words.marks.scene = id => { const s = Data.byId[id]; if (!s) return null; const words = s.said.map(x => x[1]).join(' '); return el('div', { class: 'card' }, el('img', { src: picture(id), alt: s.seen, width: 960, height: 540 }), el('div', {}, el('small', {}, `Inside the Mind, ${clock(s.t)}`), el('p', {}, words.length > 150 ? words.slice(0, 147).replace(/\s+\S*$/, '') + ' …' : words), el('a', { href: link(s), target: '_blank', rel: 'noopener' }, 'Watch it'), el('button', { type: 'button', onclick: () => { Main.go('ask'); choose(id); $('.stage').scrollIntoView({ behavior: 'smooth' }); } }, 'Open it above'))); };
   function start() { const k = keep.get('scene', at); at = Data.byId[k] ? k : at; $('#stripback').onclick = () => step(-1); $('#stripon').onclick = () => step(1); $('#strip').addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); $(`#strip [data-id="${at}"]`)?.focus({ preventScroll: true }); } }); strip(); draw(); center(true); }
   function find(text) {                                          // the search used when no AI can answer

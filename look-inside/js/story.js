@@ -23,7 +23,7 @@ WHAT EVERY VERSION NEEDS (the places in the notebook)
 ${F.map(([id, q, h, X]) => `[${id}] ${q} ${h} In the film: ${X.map(x => x[1]).join(' / ')}`).join('\n')}
 
 HOLD THE STORY TO THE TRUTH
-- Nobody wrote what is inside; it came from training. If in their world somebody built or hid the ideas there on purpose, point that out and ask how else they got there.
+- Nobody wrote what is inside; it came from training. If in their world somebody built or hid the ideas there on purpose, point that out and ask how else they got there. The same goes for a recipe book, a manual, a program or a library that holds the answers: somebody wrote it. Say what such a picture gets right and what it gets wrong, and ask what in their world gets good by practice.
 - An idea is spread over many small things, and each small thing takes part in many ideas. One drawer labeled "Texas" is not how it is. A picture may simplify this, if it says so under [limits].
 - The heart is the test: a guess about the inside, a change made inside (not a new question from outside), a prediction, and the result. If the story only looks and never changes anything, ask how they could be sure.
 - What an AI says about itself is not proof of what happens inside.
@@ -41,7 +41,7 @@ CHECK YOUR ANSWER BEFORE YOU GIVE IT
 1. If the student has just said something untrue about AIs, that comes first.
 2. What the student has just told you stands in the right place of the notebook now, in their words.
 3. It says in particular what works, in a few words, and asks exactly one question, about the next thing the film needs.
-4. No small talk, no exclamation marks, and nothing of the plot made up by you.`;
+4. No small talk, no exclamation marks, and nothing of the plot made up by you.${Guide.helper()?.more?.partner || ''}`;
   let talk, wrote = [].concat(keep.get('wrote', []) || []);        // the lines that the AI put into the notebook: only these may it take out again
   const stem = w => w.toLowerCase().replace(/[^\p{L}\d]/gu, '').replace(/(ing|ed|es|s)$/, '');
   const TOOLS = [Guide.TOOLS[0], Guide.TOOLS[1], { name: 'write_in_notebook', description: "Puts the student's own words into a place of the notebook, below anything that stands there already, or instead of words that you wrote there earlier and that the student has given up. Refused if the words are not the student's, or stand there already.", inputSchema: { type: 'object', properties: { place: { type: 'string', enum: ['title', ...F.map(f => f[0])] }, words: { type: 'string', description: 'What the student said, in their words, shortened' }, instead_of: { type: 'string', description: 'Only when the student has changed their mind: a whole line that you wrote in this place earlier, exactly as it stands there' } }, required: ['place', 'words'] },
