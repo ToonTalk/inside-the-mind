@@ -520,7 +520,7 @@ WATCH OUT FOR THESE: earlier answers got them wrong
 WATCH OUT FOR THESE: earlier answers got them wrong
 - The student says "maybe it is the recipe book": do not say that it works, and do not write it down. A recipe book was written by somebody and anyone can read it; nobody wrote what is inside an AI. Say that, and ask what in their world gets good by practice.
 - Say why an idea fits an AI ("one bubble tells you nothing, like one number"), not "that works for the feature". The student does not think in the names of the notebook's places.
-- Never ask the same question twice. If it was not answered, ask a smaller one, or offer two or three very short possibilities.
+- Never ask the same question twice. If it was not answered, ask a smaller one, or offer two or three very short possibilities. After two tries go on to another place of the notebook.
 - Write into the notebook what belongs to the film ("a bakery"), not what belongs to the student's own life.` };
   const canvas = /\.usercontent\.goog(:\d+)?$/.test(location.origin);      // a Canvas is a blob: page, so its address has no host name; the origin has
   let why = '';
@@ -725,7 +725,7 @@ CHECK YOUR ANSWER BEFORE YOU GIVE IT
     if (checked.text === text && R.children.length) return checked.claims;
     b.disabled = true; R.replaceChildren(el('p', { class: 'wait' }, 'Comparing your story with what is known'));
     try {
-      const got = await Guide.ask([{ role: 'user', content: `Below are numbered facts about real AIs, and then a student's draft for a film about looking inside an AI. Find what the draft says or clearly suggests about how real AIs work, how people look inside them, or what is known about them, and sort each statement:
+      const once = () => Guide.ask([{ role: 'user', content: `Below are numbered facts about real AIs, and then a student's draft for a film about looking inside an AI. Find what the draft says or clearly suggests about how real AIs work, how people look inside them, or what is known about them, and sort each statement:
 "true": agrees with the facts.
 "simpler": the picture leaves something out or bends it, in a way a film may, if its maker knows. Say in one sentence what is left out.
 "wrong": a viewer would learn something untrue. Say in one sentence what is true instead.
@@ -740,8 +740,11 @@ WHAT THE STUDENT ALREADY KNOWS THE PICTURE GETS WRONG: ${val('limits') || '(noth
 
 DRAFT
 ${text.slice(0, 30000)}` }], { json: true });
-      const flat = s => String(s).toLowerCase().replace(/[^\p{L}\d]+/gu, ' ').trim(), T = flat(text), C = (Array.isArray(got) ? got : []).filter(c => c && KIND[c.kind] && flat(c.quote) && T.includes(flat(c.quote)) && c.why).slice(0, 12).map(c => ({ quote: String(c.quote).trim().replace(/^["“”']+|["“”']+$/g, ''), kind: c.kind, why: String(c.why).trim(), fact: Data.facts[String(c.fact || '').replace(/[[\]]/g, '')] || null }));
-      const bad = c => c.kind === 'wrong' || c.kind === 'unknown', no = C.filter(c => c.kind === 'wrong').length; R.replaceChildren(el('h3', {}, !C.length ? 'I found nothing about real AIs to check.' : no ? `${no === 1 ? 'One thing is' : no + ' things are'} not true` : C.some(bad) ? 'Something here nobody knows' : 'Nothing untrue found'), ...(C.length ? [el('ul', { class: 'claims' }, ...[...C].sort((a, b) => bad(b) - bad(a)).map(c => el('li', { class: c.kind }, el('q', {}, c.quote), el('b', {}, KIND[c.kind][0] + '. '), c.why, c.fact?.link ? [' ', el('a', { href: c.fact.link, target: '_blank', rel: 'noopener' }, 'Where this is from')] : null))), el('p', { class: 'small' }, `${Guide.who()} sorted these by comparing them with the facts this page was given. It can be wrong or miss something: follow the links.`)] : [el('p', {}, 'Say what the inside is made of, how somebody finds an idea there, and how they test it. Then there is something to check.')]));
+      // Gemini's check misses something now and then, but seldom the same thing twice: so it looks twice, and the two lists are joined
+      const tries = await Promise.allSettled(Guide.helper()?.more ? [once(), once()] : [once()]), good = tries.filter(t => t.status === 'fulfilled'); if (!good.length) throw tries[0].reason; const got = good.flatMap(t => Array.isArray(t.value) ? t.value : []);
+      const flat = s => String(s).toLowerCase().replace(/[^\p{L}\d]+/gu, ' ').trim(), T = flat(text), all = got.filter(c => c && KIND[c.kind] && flat(c.quote) && T.includes(flat(c.quote)) && c.why).map(c => ({ quote: String(c.quote).trim().replace(/^["“”']+|["“”']+$/g, ''), kind: c.kind, why: String(c.why).trim(), fact: Data.facts[String(c.fact || '').replace(/[[\]]/g, '')] || null }));
+      const bad = c => c.kind === 'wrong' || c.kind === 'unknown', C = []; for (const c of all.sort((a, b) => bad(b) - bad(a))) { const f = flat(c.quote); if (!C.some(d => flat(d.quote).includes(f) || f.includes(flat(d.quote)))) C.push(c); } C.sort((a, b) => T.indexOf(flat(a.quote)) - T.indexOf(flat(b.quote)));
+      const no = C.filter(c => c.kind === 'wrong').length; R.replaceChildren(el('h3', {}, !C.length ? 'I found nothing about real AIs to check.' : no ? `${no === 1 ? 'One thing is' : no + ' things are'} not true` : C.some(bad) ? 'Something here nobody knows' : 'Nothing untrue found'), ...(C.length ? [el('ul', { class: 'claims' }, ...[...C].sort((a, b) => bad(b) - bad(a)).map(c => el('li', { class: c.kind }, el('q', {}, c.quote), el('b', {}, KIND[c.kind][0] + '. '), c.why, c.fact?.link ? [' ', el('a', { href: c.fact.link, target: '_blank', rel: 'noopener' }, 'Where this is from')] : null))), el('p', { class: 'small' }, `${Guide.who()} sorted these by comparing them with the facts this page was given. It can be wrong or miss something: follow the links.`)] : [el('p', {}, 'Say what the inside is made of, how somebody finds an idea there, and how they test it. Then there is something to check.')]));
       checked = { text, claims: C }; return C;
     } catch (e) { R.replaceChildren(el('p', {}, e?.code === 'nobody' ? 'An AI is needed to compare your story with the facts, and none can answer here. The facts themselves are at the foot of this page, under "How this page works".' : Guide.sorry(e))); if (!e?.code) console.warn(e); return null; }
     finally { b.disabled = false; }

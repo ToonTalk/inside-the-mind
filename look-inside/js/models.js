@@ -67,7 +67,7 @@ WATCH OUT FOR THESE: earlier answers got them wrong
 WATCH OUT FOR THESE: earlier answers got them wrong
 - The student says "maybe it is the recipe book": do not say that it works, and do not write it down. A recipe book was written by somebody and anyone can read it; nobody wrote what is inside an AI. Say that, and ask what in their world gets good by practice.
 - Say why an idea fits an AI ("one bubble tells you nothing, like one number"), not "that works for the feature". The student does not think in the names of the notebook's places.
-- Never ask the same question twice. If it was not answered, ask a smaller one, or offer two or three very short possibilities.
+- Never ask the same question twice. If it was not answered, ask a smaller one, or offer two or three very short possibilities. After two tries go on to another place of the notebook.
 - Write into the notebook what belongs to the film ("a bakery"), not what belongs to the student's own life.` };
   const canvas = /\.usercontent\.goog(:\d+)?$/.test(location.origin);      // a Canvas is a blob: page, so its address has no host name; the origin has
   let why = '';
