@@ -81,7 +81,7 @@ footer p { margin: 0 0 10px; }
     <button type="button" data-from="58" data-to="115.67" style="--len:57.67"><i></i><span>Why look inside?</span><small>0:58</small></button>
     <button type="button" data-from="115.67" data-to="193.62" style="--len:77.95"><i></i><span>How it was made</span><small>1:55</small></button>
   </div>
-  <p class="which"><span id="now">The whole film is 3 minutes 14 seconds.</span> <button type="button" id="swap">Watch the one-minute version</button></p>
+  <p class="which"><span id="now">The whole film is 3 minutes 19 seconds.</span> <button type="button" id="swap">Watch the one-minute version</button></p>
 
   <section>
     <h2>Three ideas in the film</h2>
@@ -154,7 +154,7 @@ footer p { margin: 0 0 10px; }
 
   <footer class="text">
     <p>Idea: Ken Kahn. Words, code and music: Claude, an AI made by Anthropic. Voices: AI voices from OpenAI. Pictures: Blender, a free 3D program. This is not an official Anthropic film.</p>
-    <p>Download the <a href="film/inside-the-mind.mp4" download>whole film</a> (66 MB) or the <a href="film/inside-the-mind-one-minute.mp4" download>one-minute version</a> (24 MB). The <a href="https://github.com/ToonTalk/inside-the-mind">code that makes the film</a> is on GitHub.</p>
+    <p>Download the <a href="film/inside-the-mind.mp4" download>whole film</a> (66 MB) or the <a href="film/inside-the-mind-one-minute.mp4" download>one-minute version</a> (22 MB). The <a href="https://github.com/ToonTalk/inside-the-mind">code that makes the film</a> is on GitHub.</p>
   </footer>
 </main>
 <script>
@@ -185,7 +185,7 @@ swap.addEventListener('click', () => {
   const track = document.createElement('track'); track.kind = 'captions'; track.srclang = 'en'; track.label = 'English'; track.src = name + '.vtt';
   old.replaceWith(track); film.src = name + '.mp4'; film.load(); if (showing) track.track.mode = 'showing';
   parts.hidden = short; parts.style.display = short ? 'none' : '';
-  now.textContent = short ? 'This version is one minute long.' : 'The whole film is 3 minutes 14 seconds.';
+  now.textContent = short ? 'This version is one minute long.' : 'The whole film is 3 minutes 19 seconds.';
   swap.textContent = short ? 'Watch the whole film' : 'Watch the one-minute version';
 });
 </script>

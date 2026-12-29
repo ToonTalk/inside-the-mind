@@ -8,8 +8,8 @@ There are two versions (1080p, 24 fps, with captions you can switch on):
 
 | File | Length | What is in it |
 | --- | --- | --- |
-| `out/inside-the-mind.mp4` | 1:00 | The first film: a ship flies into the mind of an AI, finds a *feature* (Texas), follows a *circuit* (Dallas → Texas → Austin), then swaps Texas for California to test it. |
-| `out/inside-the-mind-extended.mp4` | 3:14 | The same, then **Why look inside?** (from 0:58), then **The making of** (from 1:56). The three parts are chapters. |
+| `out/inside-the-mind.mp4` | 1:04 | The first film: a ship flies into the mind of an AI, finds a *feature* (Texas), follows a *circuit* (Dallas → Texas → Austin), then swaps Texas for California to test it. |
+| `out/inside-the-mind-extended.mp4` | 3:19 | The same, then **Why look inside?** (from 0:58), then **The making of** (from 1:56). The three parts are chapters. |
 
 The captions are also separate files: `out/inside-the-mind-one-minute.srt` and `out/inside-the-mind-extended.srt`.
 
@@ -56,6 +56,7 @@ The strings show 4, 5, 6 and 8 half-waves because the notes of that chord vibrat
 | Render shots 6 to 19 (skips frames that exist) | `bash tools/render_all.sh` |
 | Score, effects and captions | `python tools/sound.py` |
 | Put it together | `python tools/finish.py` |
+| The address of *Look inside* on the last screen of both films, which then stand a few seconds longer | `python tools/ask.py make` |
 | Smaller copies for the web page | `bash tools/web.sh` |
 
 - `script.json`: the words, voices and directions for the voices.
