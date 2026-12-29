@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Look inside</title>
+<meta name="claude:search" content="A companion page for Inside the Mind, a short science-fiction film about mechanistic interpretability for high school students. Pick any scene and ask an AI about it, open a very small but real neural network, find an idea among its numbers, swap Texas for California and watch the answer change, train it again from noise, and plan a film of your own. Dark space, amber and ice blue, with pictures from the film. Also: features, circuits, how AI works, film study guide.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23060a10'/%3E%3Ccircle cx='14' cy='13.5' r='8.6' fill='%2313202c' stroke='%23bfeaff' stroke-width='2.4'/%3E%3Cpath d='M20.6 20.4l6 6.2' stroke='%23bfeaff' stroke-width='3.4' stroke-linecap='round'/%3E%3Cg stroke='%23f2a33a' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M11 9.8h6M9 13.5h10M11 17.2h6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#ask">Look inside</a>
+  <nav aria-label="Parts of this page"><a href="#ask" data-view="ask">Ask</a><a href="#mind" data-view="mind">The tiny mind</a><a href="#film" data-view="film">Your own film</a></nav>
+</header>
+
+<main>
+<section id="view-ask" class="view">
+  <div class="wrap stage">
+    <div class="screen">
+      <img id="shot" src="img/mind-07.jpg" alt="" width="960" height="540">
+      <p id="said" class="said"></p>
+      <div class="row"><a id="watch" class="btn light" target="_blank" rel="noopener" href="https://toontalk.github.io/inside-the-mind/">Watch from here</a><button id="askscene" class="btn" type="button">Ask about this scene</button></div>
+    </div>
+    <div class="intro">
+      <h1>Ask how anyone can look inside an AI</h1>
+      <p><span data-who="An AI">An AI</span> can answer questions about the film Inside the Mind: what is true, what is made up, how it was made. Pick a scene, or just ask. Then <a href="#mind" data-go>open a tiny mind</a> yourself.</p>
+      <div id="parts" class="chips" role="group" aria-label="Parts of the film"></div>
+      <div id="tryask" class="chips tries" aria-label="Questions to start with"></div>
+    </div>
+    <div class="stripbox">
+      <button class="nudge" id="stripback" type="button" aria-label="Earlier scene">‹</button>
+      <div id="strip" class="strip" tabindex="-1" aria-label="Scenes"></div>
+      <button class="nudge" id="stripon" type="button" aria-label="Later scene">›</button>
+    </div>
+  </div>
+  <div class="wrap talk">
+    <div id="asknote" class="note" hidden></div>
+    <div id="askthread" class="thread" aria-live="polite"></div>
+    <button id="askclear" class="plain" type="button" hidden>Clear this conversation</button>
+  </div>
+  <form id="askform" class="askbar foot">
+    <label class="hide" for="askbox">Your question</label>
+    <textarea id="askbox" rows="1" placeholder="Type a question"></textarea>
+    <button id="askgo" class="btn main" type="submit">Ask</button>
+  </form>
+</section>
+
+<section id="view-mind" class="view" hidden>
+  <div class="wrap labtop">
+    <h1>A mind small enough to open</h1>
+    <p>The AI in the film has billions of numbers. This one is just as real, but has only 2,256. They began as noise. Then it practiced 88 facts about cities and states, and nobody told it how.</p>
+  </div>
+  <div class="deck">
+    <div class="wrap">
+      <div class="row asker"><label>Ask about <select id="l-about"></select></label><div id="l-q" class="chips" role="group" aria-label="Question"></div></div>
+      <div class="flow">
+        <div class="stand city"><b id="s-city">Dallas</b><small id="l-asked"></small></div>
+        <div class="layer"><div id="one" class="cells"></div><small>What it makes of the city: 24 numbers. Press one to switch it off.</small></div>
+        <div class="layer"><div id="two" class="cells"></div><small>With the question added: 24 more.</small></div>
+        <div class="stand answer" id="s-answer"><b id="s-says" aria-live="polite">Austin</b><small id="s-sure"></small><ol id="l-top" aria-label="Its three likeliest answers"></ol></div>
+      </div>
+      <div class="row below"><p id="l-told"></p><button id="l-undo" class="btn" type="button" hidden>Undo all changes</button><button id="asklab" class="btn" type="button">Ask <span data-who="an AI">an AI</span> about this</button></div>
+    </div>
+  </div>
+  <div class="wrap tools">
+    <div class="tool find">
+      <h2>Find an idea in the numbers</h2>
+      <p>One number means almost nothing. Pick cities that share something. The page takes the middle of their numbers, and looks from there at all the others.</p>
+      <div class="row"><div class="chips look" role="group" aria-label="Look along"><button type="button" id="i-mine">The cities I picked</button><button type="button" id="i-one">Just one number</button></div><span id="i-steps" class="row" hidden><button class="btn step" type="button" id="i-less" aria-label="The number before">−</button><button class="btn step" type="button" id="i-more" aria-label="The next number">+</button></span><button class="plain" type="button" id="i-none">Pick none</button></div>
+      <div id="i-rows" class="rows"></div>
+      <div id="i-axis" class="r axis"><span></span><div><span id="i-lo"></span><span id="i-hi"></span></div></div>
+      <p id="i-say" class="verdict" aria-live="polite"></p>
+      <form id="i-keep" class="row"><label>What do they share? <input id="i-name" autocomplete="off" maxlength="40" placeholder="Name your idea"></label><button class="btn" type="submit">Keep this idea</button><span id="i-kept" class="small" role="status"></span></form>
+      <h2 class="try">Things to try</h2>
+      <ol id="l-tasks" class="tasks"></ol>
+      <button id="asklab2" class="btn" type="button">Ask <span data-who="an AI">an AI</span> about what you saw</button>
+    </div>
+    <div class="side">
+      <div class="tool">
+        <h2>Change its mind</h2>
+        <p>Is the idea really doing the work? Take it out, put in another, and see what it says.</p>
+        <div class="two"><label>Take out <select id="c-out"></select></label><label>Put in <select id="c-in"></select></label></div>
+        <label class="slide">How strongly: <span id="c-muchsay"></span><input id="c-much" type="range" min="0" max="3" step="0.1" value="1"></label>
+        <p id="c-say" class="readout" aria-live="polite"></p>
+      </div>
+      <div class="tool">
+        <h2>Start again from noise</h2>
+        <p>Erase it and let a new one practice. It gets other numbers. Does it get the same ideas?</p>
+        <div class="row"><label>Practice <select id="t-rounds"><option value="10">10 rounds</option><option value="50">50 rounds</option><option value="150">150 rounds</option><option value="400" selected>400 rounds</option></select></label><button id="t-go" class="btn main" type="button">Train a new mind</button><button id="t-back" class="plain" type="button">Bring back the first one</button></div>
+        <div id="t-score" class="score"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="view-film" class="view" hidden>
+  <div class="wrap storyhead">
+    <div><h1>Make your own film about the inside of an AI</h1><p>We used a spaceship and a glowing brain. What would you use? You write. <span data-who="An AI">An AI</span> asks questions, and compares your story with what is known.</p></div>
+    <div class="trio" aria-hidden="true"><img src="img/mind-04.jpg" alt=""><img src="img/mind-06.jpg" alt=""><img src="img/mind-17.jpg" alt=""></div>
+  </div>
+  <div class="wrap planner">
+    <div class="notebook">
+      <h2>Your notebook</h2>
+      <div id="fields"></div>
+      <label class="big">Name of your film<input id="f-in-title" autocomplete="off"></label>
+      <label class="big" for="f-in-story">Your story, scene by scene<span class="small">Write it as you would tell it. A minute of film is about 130 words.</span></label>
+      <textarea id="f-in-story" rows="8"></textarea>
+      <div class="row"><button class="btn main" id="checkfacts" type="button">Check my facts</button><button class="btn main" id="makebrief" type="button">Write the film brief</button><button class="plain" id="storyclear" type="button">Start a new story</button></div>
+      <div id="clearsure" class="note" hidden>This empties the notebook and the conversation. <button class="btn" id="clearyes" type="button">Empty it</button> <button class="btn" id="clearno" type="button">Keep it</button></div>
+      <div id="facts" class="result" aria-live="polite"></div>
+      <div id="brief" class="result" aria-live="polite"></div>
+    </div>
+    <aside class="partner">
+      <h2>Talk it over with <span data-who="an AI">an AI</span></h2>
+      <div id="storynote" class="note" hidden></div>
+      <div id="storythread" class="thread" aria-live="polite"></div>
+      <form id="storyform" class="askbar"><label class="hide" for="storybox">Your answer or idea</label><textarea id="storybox" rows="1" placeholder="An idea, or a question"></textarea><button class="btn main" type="submit">Say it</button></form>
+      <button id="askme" class="btn" type="button">Ask me a question about my film</button>
+    </aside>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <details id="how"><summary>How this page works</summary>
+    <p><span id="about-ai"></span> It can also ask the tiny mind and look into the programs that made the film. It can be wrong: watch the scene, try the tiny mind, or follow the links to the studies.</p>
+    <p>The tiny mind runs in this browser, with no AI company behind it. Your story, your changes and your conversations are kept in this browser only.</p>
+    <p id="ages"></p>
+    <p><button class="btn" id="showtold" type="button">Show what the AI is told</button></p>
+    <pre id="told" class="told" hidden tabindex="0"></pre>
+  </details>
+  <details><summary>The facts this page works from</summary><ul id="factlist" class="factlist"></ul></details>
+  <p>The film: <a href="https://toontalk.github.io/inside-the-mind/" target="_blank" rel="noopener">toontalk.github.io/inside-the-mind</a>. An idea by Ken Kahn. Film and page made by Claude, an AI. This is not an official Anthropic page.</p>
+</footer>
+<script src="js/words.js"></script>
+<script src="js/mind.js"></script>
+<script src="js/guide.js"></script>
+<script src="js/models.js"></script>
+<script src="js/films.js"></script>
+<script src="js/lab.js"></script>
+<script src="js/story.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,386 @@
+[
+{
+"id": "mind-01",
+"a": 0,
+"making": false,
+"said": [
+[
+"Pilot",
+"This is the mind of an artificial intelligence. People built it, but nobody wrote its thoughts. It learned them on its own."
+]
+],
+"seen": "A tiny spaceship with three bright engines flies toward a huge mind: a brain shape built of thin glowing amber layers, alone in dark space."
+},
+{
+"id": "mind-02",
+"a": 9.5,
+"making": false,
+"said": [
+[
+"Pilot",
+"Inside are billions of numbers. One at a time, they mean almost nothing."
+]
+],
+"seen": "Inside, the ship flies down a tunnel of lit frames. Numbers float everywhere. One hangs in front of the ship: 0.0417, with a question mark."
+},
+{
+"id": "mind-03",
+"a": 15.25,
+"making": false,
+"said": [
+[
+"Pilot",
+"But look from exactly the right direction, and a pattern snaps into place."
+]
+],
+"seen": "Hundreds of amber dots hang scattered in the dark in front of the ship. As the ship moves, they begin to line up."
+},
+{
+"id": "mind-04",
+"a": 20.64,
+"making": false,
+"said": [
+[
+"Pilot",
+"Texas! Scientists call this a feature: one idea, inside the machine."
+]
+],
+"seen": "From exactly the right spot the dots form the shape of Texas, outlined in gold, with its name. Below it: a feature, one idea."
+},
+{
+"id": "mind-05",
+"a": 26.5,
+"making": false,
+"said": [
+[
+"Pilot",
+"Let's ask it: what's the capital of the state that Dallas is in?"
+]
+],
+"seen": "The question hangs in the air: The capital of the state containing Dallas is ... The word Dallas is red, the word capital is blue."
+},
+{
+"id": "mind-06",
+"a": 31.1,
+"making": false,
+"said": [
+[
+"Pilot",
+"Watch. Dallas lights up Texas. Texas, plus capital, lights up..."
+]
+],
+"seen": "Stands of light joined by glass pipes. A red city skyline named Dallas sends light to a golden Texas; a blue capitol dome named Capital lights up, too."
+},
+{
+"id": "mind-07",
+"a": 36.2,
+"making": false,
+"said": [
+[
+"The AI",
+"Austin."
+],
+[
+"Pilot",
+"That chain is called a circuit."
+]
+],
+"seen": "The two lights meet at a violet sign named Answer. It says Austin. The whole chain is lit: Dallas, Texas, Capital, Answer."
+},
+{
+"id": "mind-08",
+"a": 40.25,
+"making": false,
+"said": [
+[
+"Pilot",
+"But is that really how it thinks? Let's test it. Take out Texas."
+]
+],
+"seen": "The ship hovers over the Texas stand and lifts Texas out with a beam of light. The stand goes dark, and so do the pipes behind it."
+},
+{
+"id": "mind-09",
+"a": 44.94,
+"making": false,
+"said": [
+[
+"Pilot",
+"Put in California. Now it says..."
+]
+],
+"seen": "A green California now stands where Texas was. New light runs from it toward the answer, together with the blue Capital."
+},
+{
+"id": "mind-10",
+"a": 48.1,
+"making": false,
+"said": [
+[
+"The AI",
+"Sacramento."
+]
+],
+"seen": "The sign now says Sacramento."
+},
+{
+"id": "mind-11",
+"a": 50.75,
+"making": false,
+"said": [
+[
+"Pilot",
+"That's mechanistic interpretability: opening up an AI, to see how it really works."
+]
+],
+"seen": "Outside again. Colored chains of light, many circuits, shine all over the mind. The words: Mechanistic Interpretability."
+},
+{
+"id": "mind-12",
+"a": 58,
+"making": false,
+"said": [
+[
+"Pilot",
+"But why look inside? Couldn't we just ask an AI how it thinks?"
+]
+],
+"seen": "A small copy of the mind floats above a stand named The AI. The ship hovers in front of it, as if to ask it something."
+},
+{
+"id": "mind-13",
+"a": 64,
+"making": false,
+"said": [
+[
+"Pilot",
+"Researchers tried. They asked an AI: what is 36 plus 59? It got it right: 95."
+],
+[
+"Pilot",
+"But how did it get there?"
+],
+[
+"The AI",
+"I carried the one."
+]
+],
+"seen": "The sum 36 + 59 = 95 is written in the air as in a school notebook, and then a small 1 appears on top, the 1 that is carried."
+},
+{
+"id": "mind-14",
+"a": 75.75,
+"making": false,
+"said": [
+[
+"Pilot",
+"But inside, it did something different. One path made a rough guess."
+]
+],
+"seen": "Inside, light runs from the question 36 + 59 to a fuzzy golden cloud on a stand named Rough guess: about 92."
+},
+{
+"id": "mind-15",
+"a": 81.58,
+"making": false,
+"said": [
+[
+"Pilot",
+"Another worked out just the last digit. Together: 95."
+]
+],
+"seen": "A second path runs to a sharp blue 5 on a stand named Last digit: ends in 5. Both paths meet at the answer, 95."
+},
+{
+"id": "mind-16",
+"a": 85.9,
+"making": false,
+"said": [
+[
+"Pilot",
+"And the AI didn't seem to know that about itself."
+]
+],
+"seen": "Both paths seen at once, and above them, faded, what the AI said: I carried the 1, with a question mark."
+},
+{
+"id": "mind-17",
+"a": 89.5,
+"making": false,
+"said": [
+[
+"Pilot",
+"So we can't always trust an AI to explain itself. Looking inside could help us catch made up answers, or hidden goals, before they do harm."
+]
+],
+"seen": "The ship shines a lamp over a dark plain of blue tiles and finds two red things, each caught under a glass dome: a made-up answer and a hidden goal."
+},
+{
+"id": "mind-18",
+"a": 100.05,
+"making": false,
+"said": [
+[
+"Pilot",
+"And we can learn from it. Chess grandmasters have learned new ideas that were found inside a chess AI."
+]
+],
+"seen": "A chessboard inside the mind. A cloud of gold dots sends beams down to a golden bishop and to squares on the board."
+},
+{
+"id": "mind-19",
+"a": 107.1,
+"making": false,
+"said": [
+[
+"Pilot",
+"We are building new kinds of minds. Shouldn't we know how they work?"
+]
+],
+"seen": "The ship flies past the mind. Behind it float many more minds, as far as one can see."
+},
+{
+"id": "mind-20",
+"a": 115.67,
+"making": true,
+"said": [
+[
+"Claude",
+"So, how was this film made? I'm Claude, the AI that made it. A person gave me the idea. The voice you're hearing is borrowed, from OpenAI."
+]
+],
+"seen": "Three stands: a light bulb for the idea, from a person; two curly brackets for the code, by Claude, an AI; a sound wave for the voice, from OpenAI."
+},
+{
+"id": "mind-21",
+"a": 127.2,
+"making": true,
+"said": [
+[
+"Claude",
+"There was no camera. I wrote more than a thousand lines of code, and a free program called Blender turned them into pictures."
+]
+],
+"seen": "A crossed-out film camera, then pages and pages of the real code flow into a golden machine named Blender."
+},
+{
+"id": "mind-22",
+"a": 134.9,
+"making": true,
+"said": [
+[
+"Claude",
+"The ship is just simple shapes: stretched balls, tubes, and cones."
+]
+],
+"seen": "A ball, a tube and a cone hang in the air. Copies of them, stretched, come together and become the spaceship."
+},
+{
+"id": "mind-23",
+"a": 140.13,
+"making": true,
+"said": [
+[
+"Claude",
+"The giant mind is a stack of wavy slices."
+]
+],
+"seen": "Wavy glowing slices drop onto one another and become the giant mind."
+},
+{
+"id": "mind-24",
+"a": 143.4,
+"making": true,
+"said": [
+[
+"Claude",
+"Remember Texas? The dots are really scattered at all different distances."
+]
+],
+"seen": "The Texas dots seen from the side: a scattered cloud, stretched out in depth. Lines run from every dot to one film camera."
+},
+{
+"id": "mind-25",
+"a": 148.19,
+"making": true,
+"said": [
+[
+"Claude",
+"They only line up from one spot, so that's where I put the camera."
+]
+],
+"seen": "Seen from that camera, the same dots make Texas. Below: from the one right spot."
+},
+{
+"id": "mind-26",
+"a": 152.3,
+"making": true,
+"said": [
+[
+"Claude",
+"The words came first. I measured when each one is spoken, so every light comes on right on cue."
+]
+],
+"seen": "The sound wave of the sentence that is being spoken, with each word and its time in seconds hanging above it."
+},
+{
+"id": "mind-27",
+"a": 160.2,
+"making": true,
+"said": [
+[
+"Claude",
+"My first tries had problems. This scan came out as a giant yellow wall."
+]
+],
+"seen": "First try: a screen shows a giant yellow wall that covers half of the picture. It was meant to be a scanning beam."
+},
+{
+"id": "mind-28",
+"a": 165.87,
+"making": true,
+"said": [
+[
+"Claude",
+"These letters looked like concrete. So I looked at the pictures, fixed the code, and tried again."
+]
+],
+"seen": "First try: letters that look like gray concrete. Then the screens turn around and show the mended pictures."
+},
+{
+"id": "mind-29",
+"a": 172.05,
+"making": true,
+"said": [
+[
+"Claude",
+"Even the music is code. Every idea has its own note, and the finished circuit is a chord."
+]
+],
+"seen": "Four glowing strings named Dallas, Texas, Capital and Austin, with their notes D, F sharp, A and D. They swing together as a chord."
+},
+{
+"id": "mind-30",
+"a": 180.7,
+"making": true,
+"said": [
+[
+"Claude",
+"Put it all together, and you get more than four thousand pictures, shown 24 every second."
+]
+],
+"seen": "A wall of small pictures: every picture of the film up to this moment."
+},
+{
+"id": "mind-31",
+"a": 186.38,
+"making": true,
+"said": [
+[
+"Claude",
+"So now, you've looked inside this film, too."
+]
+],
+"seen": "The wall was the mind all along: the small pictures cover the whole giant brain shape. The title: Inside the Mind."
+}
+]

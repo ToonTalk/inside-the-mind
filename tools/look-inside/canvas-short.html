@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Look inside</title>
+</head>
+<body>
+<p>Fetching Look inside from toontalk.github.io …</p>
+<script>
+// The page is too long for a message box, so this small one fetches it and puts it here.
+fetch("https://toontalk.github.io/inside-the-mind/look-inside/canvas.html")
+  .then(answer => { if (!answer.ok) throw new Error("the site answered " + answer.status); return answer.text(); })
+  .then(code => {
+    const page = new DOMParser().parseFromString(code, "text/html");
+    const scripts = page.querySelectorAll("script:not([type])");
+    document.head.append(...page.head.childNodes);
+    document.body.replaceChildren(...page.body.childNodes);
+    for (const old of scripts) {
+      const script = document.createElement("script");
+      script.textContent = old.textContent;
+      old.replaceWith(script);
+    }
+  })
+  .catch(error => { document.body.textContent = "The page could not be fetched: " + error.message; });
+</script>
+</body>
+</html>

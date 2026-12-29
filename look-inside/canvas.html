@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="https://toontalk.github.io/inside-the-mind/look-inside/">
+<script>console.error = console.warn.bind(console); // Canvas covers the page with a red box for every console.error, handled or not</script>
+<title>Look inside</title>
+<meta name="claude:search" content="A companion page for Inside the Mind, a short science-fiction film about mechanistic interpretability for high school students. Pick any scene and ask an AI about it, open a very small but real neural network, find an idea among its numbers, swap Texas for California and watch the answer change, train it again from noise, and plan a film of your own. Dark space, amber and ice blue, with pictures from the film. Also: features, circuits, how AI works, film study guide.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23060a10'/%3E%3Ccircle cx='14' cy='13.5' r='8.6' fill='%2313202c' stroke='%23bfeaff' stroke-width='2.4'/%3E%3Cpath d='M20.6 20.4l6 6.2' stroke='%23bfeaff' stroke-width='3.4' stroke-linecap='round'/%3E%3Cg stroke='%23f2a33a' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M11 9.8h6M9 13.5h10M11 17.2h6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Colors from the film: black space, amber layers, ice-blue engines, and a color for every stand: red city, violet answer, green for what is put in */
+:root { color-scheme: dark; --bg: #070b11; --deep: #0d141d; --up: #15202c; --line: #2c3a49; --ink: #ece7df; --soft: #aab3bc; --amber: #f2a33a; --ice: #bfeaff; --city: #ff7a63; --answer: #b59bff; --in: #63dc94; --blue: #6fb2ff }
+* { box-sizing: border-box; min-width: 0 }
+html { scroll-padding-top: 72px; background: var(--bg) }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 Bahnschrift, "DIN Alternate", Barlow, "Segoe UI", system-ui, sans-serif; overflow-x: clip }
+h1, h2, h3 { margin: 0; line-height: 1.12; font-weight: 600; text-wrap: balance } h1 { font-size: clamp(30px, 3.7vw, 46px); letter-spacing: -.01em } h2 { font-size: 25px } h3 { font-size: 20px }
+p { margin: 0 0 .7em; text-wrap: pretty } a { color: var(--ice); text-underline-offset: 3px } [hidden] { display: none !important }
+.wrap { max-width: 1240px; margin: 0 auto; padding-inline: 18px }
+.hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) } .small, small { font-size: 15px; color: var(--soft) }
+:focus-visible { outline: 3px solid var(--ice); outline-offset: 2px }
+
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; padding: 8px max(18px, calc((100% - 1204px) / 2)); border-bottom: 1px solid var(--line) }
+.brand { font-size: 22px; font-weight: 600; text-decoration: none; padding: 8px 0; color: var(--ink) }
+.top nav { display: flex; gap: 4px } .top nav a { display: flex; align-items: center; padding: 8px 14px; border-radius: 8px; text-decoration: none; min-height: 44px; color: var(--ink) } .top nav a:hover { background: var(--up) } .top nav [aria-current] { background: var(--amber); color: #140c02; font-weight: 600 }
+
+button, input, textarea, select { font: inherit; color: inherit }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .3em; min-height: 44px; padding: 8px 17px; border-radius: 9px; border: 1.5px solid #5b6c7d; background: transparent; cursor: pointer; text-decoration: none; line-height: 1.2; color: var(--ink) }
+.btn.main { background: var(--amber); border-color: var(--amber); color: #140c02; font-weight: 600 } .btn.light { background: var(--ice); border-color: var(--ice); color: #06131b; font-weight: 600 } .btn.step { width: 44px; padding: 0; font-size: 24px }
+.btn:disabled { opacity: .45; cursor: default } .btn:not(:disabled):hover { border-color: var(--ice) } .btn.main:not(:disabled):hover, .btn.light:hover { filter: brightness(1.12) }
+.plain { border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 6px 2px; cursor: pointer; color: var(--soft) }
+input, textarea, select { background: var(--deep); color: var(--ink); border: 1.5px solid #46586a; border-radius: 9px; padding: 9px 12px; width: 100%; min-height: 44px } textarea { resize: vertical; display: block } select { cursor: pointer } input[type=checkbox] { width: 20px; min-height: 20px; accent-color: var(--amber) } input[type=range] { padding: 0; border: 0; background: none; accent-color: var(--amber) }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px }
+.chips { display: flex; flex-wrap: wrap; gap: 8px } .chips button { min-height: 44px; padding: 7px 14px; border-radius: 9px; border: 1.5px solid #46586a; background: transparent; cursor: pointer; text-align: start; line-height: 1.25 } .chips button:hover { border-color: var(--ice) } .chips [aria-pressed=true] { background: var(--ice); border-color: var(--ice); color: #06131b }
+.tries button { border-color: transparent; background: var(--up) }
+
+.stage { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 10px 34px; padding-block: 22px 14px }
+.screen img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: var(--deep) } .said { margin: 10px 0; min-height: 3em } .said b { color: var(--amber); font-weight: 600 }
+.intro { display: flex; flex-direction: column; gap: 18px } .intro p { margin: 0 }
+.stripbox { grid-column: 1 / -1; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center } .nudge { border: 0; background: none; font-size: 34px; height: 100%; cursor: pointer }
+.strip { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: #46586a transparent; padding: 4px 4px 8px; position: relative } .strip button { flex: none; width: 112px; border: 2px solid transparent; border-radius: 8px; background: none; padding: 0; cursor: pointer; scroll-snap-align: center; color: var(--soft); font-size: 13px; line-height: 1.4 } .strip .first { margin-inline-start: 22px }
+.strip img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px } .strip [aria-current] { border-color: var(--amber); color: var(--ink) }
+
+.talk { padding-block: 20px 8px; max-width: 860px } .thread { display: grid; gap: 18px }
+.thread .me { justify-self: end; max-width: 85%; background: var(--up); border-radius: 14px 14px 3px 14px; padding: 10px 16px; white-space: pre-wrap; overflow-wrap: anywhere }
+.thread .it { overflow-wrap: anywhere } .it > :last-child { margin-bottom: 0 } .it ul, .it ol { margin: 0 0 .7em; padding-inline-start: 1.4em } .it h3 { margin: .5em 0 .3em } .it table { border-collapse: collapse; margin-bottom: .7em } .it td, .it th { border: 1px solid var(--line); padding: 5px 10px; text-align: start }
+.it code { background: var(--up); border-radius: 5px; padding: 1px 5px; font-size: .92em } .it pre { background: var(--up); border-radius: 8px; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px } .it pre code { background: none; padding: 0 }
+.wait { color: var(--soft) } .wait::after { content: ""; display: inline-block; width: 1.2em; text-align: start; animation: dots 1.4s steps(4) infinite } @keyframes dots { 0% { content: "" } 25% { content: "." } 50% { content: ".." } 75% { content: "..." } }
+.card { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 14px; align-items: center; margin: 0 0 .8em; background: var(--deep); border: 1px solid var(--line); border-radius: 10px; padding: 8px } .card img { width: 100%; height: auto; display: block; border-radius: 6px } .card p { margin: 0 0 4px; line-height: 1.35 } .card a, .card button, .mini button { color: var(--ice); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; padding: 8px 12px 8px 0; cursor: pointer }
+.mini { background: var(--deep); border: 1px solid var(--answer); border-radius: 10px; padding: 12px 16px 6px; margin: 0 0 .8em } .mini p { margin: 0 0 4px } .mini b { color: var(--answer); font-size: 22px; font-weight: 600 }
+.looked { font-size: 15px; color: var(--soft); margin-top: 8px } .looked summary { cursor: pointer; padding: 6px 0 } .looked pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; background: var(--deep); border-radius: 8px; padding: 8px; margin: 0 0 6px; max-height: 260px; overflow-y: auto }
+.askbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; padding-block: 12px; background: var(--bg) } .askbar textarea { max-height: 40vh; resize: none } .askbar .btn { min-width: 84px }
+.foot { position: sticky; bottom: 0; z-index: 2; padding-inline: max(18px, calc((100% - 824px) / 2)); border-top: 1px solid var(--line) }
+.note { border: 1.5px solid var(--amber); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px } .note > :last-child { margin-bottom: 0 } .note.calm { border-color: transparent; padding: 0; color: var(--soft) } .note li { margin-bottom: 8px }
+.keys summary { cursor: pointer; padding: 8px 0 } .keys label { display: inline-flex; align-items: center; gap: 8px } .keys .wide { flex: 1 1 260px } .keys select { width: auto } .keys .check { flex-basis: 100% }
+
+.labtop { padding-block: 26px 18px } .labtop p { margin: 10px 0 0; max-width: 780px }
+.deck { background: linear-gradient(#0d141d, #101a25); border-block: 1px solid var(--line); padding-block: 18px }
+.asker label, .tool label { display: inline-flex; align-items: center; gap: 10px } .asker select, .tool .row select { width: auto } .asker { gap: 12px 22px }
+.flow { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.35fr) minmax(0, 1.35fr) minmax(0, 1fr); gap: 22px; align-items: center; margin-block: 20px 14px }
+.stand { position: relative; text-align: center; padding: 16px 12px 24px } .stand b { display: block; font-size: clamp(22px, 2.3vw, 31px); font-weight: 600; line-height: 1.1; padding: 12px 8px; border: 2px solid var(--c); border-radius: 6px; color: var(--c); background: var(--bg); box-shadow: 0 0 24px color-mix(in srgb, var(--c) 32%, transparent); overflow-wrap: anywhere } .stand small { display: block; margin-top: 10px }
+.city { --c: var(--city) } .answer { --c: var(--answer) } .answer.wrong { --c: var(--in) } .answer ol { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; text-align: start; font-size: 15px } .answer li { display: grid; grid-template-columns: minmax(0, 1fr) 44px 74px; gap: 8px; align-items: center; line-height: 1.2 } .answer li small { margin: 0; font-size: 14px; white-space: nowrap }
+.answer i, .score i { display: block; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden } .answer li b, .score b { all: unset; display: block; height: 100%; background: var(--c, var(--amber)) }
+.layer { display: grid; gap: 8px } .cells { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px } .cells > * { display: grid; place-items: center; height: 44px; border: 0; padding: 0; border-radius: 4px; font-size: 14px; font-variant-numeric: tabular-nums } .cells > span { height: 44px } .cells button { cursor: pointer } .cells button:hover { outline: 2px solid var(--ice) } .cells .no { border: 1.5px dashed #5b6c7d; color: var(--soft) !important }
+.below p { flex: 1 1 380px; margin: 0 }
+
+.tools { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px 44px; padding-block: 30px 40px } .side { display: grid; gap: 34px; align-content: start } .tool { display: grid; gap: 12px; align-content: start } .tool p { margin: 0 }
+.rows { display: grid } .r { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: center; border-top: 1px solid var(--line); padding-block: 5px } .cities { display: flex; flex-wrap: wrap; gap: 4px } .cities button { min-height: 38px; padding: 4px 9px; border: 1.5px solid transparent; border-radius: 7px; background: var(--deep); cursor: pointer; font-size: 15px } .cities button:hover { border-color: var(--ice) } .cities [aria-pressed=true] { background: var(--amber); color: #140c02 }
+.line { position: relative; height: 30px; background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat } .dot { position: absolute; top: 9px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--blue); opacity: .9; transition: left .35s } .dot.mine { background: var(--amber); width: 16px; height: 16px; top: 7px; margin-left: -8px }
+.axis { border: 0; padding: 0 } .axis div { display: flex; justify-content: space-between; font-size: 14px; color: var(--soft) } .verdict { font-size: 19px } .verdict b { color: var(--amber); font-weight: 600 } #i-keep input { width: 200px }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px } .tool .two label { display: grid; gap: 4px } .tool .slide { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px } .slide input { grid-column: 1 / -1 } .slide span { color: var(--soft) }
+.readout { display: grid; gap: 2px } .readout b { font-size: 30px; font-weight: 600; color: var(--answer); line-height: 1.15 } .readout b.new { color: var(--in) }
+.score { display: grid; gap: 6px } .score p { display: grid; grid-template-columns: 11.5em minmax(0, 1fr) 72px; gap: 10px; align-items: center; margin: 0 } .score p.small { display: block } .score small { white-space: nowrap }
+.tasks { margin: 0; padding-inline-start: 1.3em; display: grid; gap: 8px } .tasks .did { color: var(--soft) } .tasks span { color: var(--in) } .tool > .btn { justify-self: start } .try { margin-top: 22px }
+
+.storyhead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 34px; align-items: center; padding-block: 26px 8px } .storyhead p { margin: 12px 0 0 } .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px } .trio img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 8px; display: block }
+.planner { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; padding-block: 26px }
+.notebook { display: grid; gap: 16px; align-content: start } .big { display: grid; gap: 6px; font-weight: 600 } .big .small { font-weight: 400 } #fields { border-top: 1px solid var(--line) } .f { border-bottom: 1px solid var(--line) } .f summary { cursor: pointer; padding: 11px 0; font-weight: 600; line-height: 1.35 } .f summary span { display: block; font-weight: 400; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .f[open] summary span { display: none } .f.done summary { color: var(--amber) } .f > div { display: grid; gap: 10px; padding-bottom: 16px }
+.ex { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; font-size: 15px; line-height: 1.35 } .ex button { align-self: start; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; text-align: start } .ex img { width: 100%; height: auto; border-radius: 6px; display: block; margin-bottom: 4px }
+.partner { align-self: start; position: sticky; top: 12px; max-height: calc(100vh - 24px); display: flex; flex-direction: column; gap: 10px } .partner .thread { overflow-y: auto; padding-inline-end: 6px } .partner .askbar { padding-block: 4px }
+.result:empty { display: none } .claims { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 14px } .claims li { padding: 0 } .claims q { display: block; font-style: italic; color: var(--soft) } .claims .true b { color: var(--in) } .claims .wrong b { color: var(--city) } .claims .simpler b, .claims .story b, .claims .unknown b { color: var(--amber) }
+.told, #brieftext { white-space: pre-wrap; overflow: auto; max-height: 460px; background: var(--deep); border: 1px solid var(--line); border-radius: 10px; padding: 14px; font: 14px/1.5 ui-monospace, Consolas, monospace; overflow-wrap: anywhere }
+footer { padding-block: 20px 34px; color: var(--soft); font-size: 16px } footer summary { cursor: pointer; padding: 10px 0; color: var(--ink) } footer details { max-width: 860px } .factlist { padding-inline-start: 1.2em; display: grid; gap: 8px }
+
+@media (max-width: 1000px) { .flow { grid-template-columns: repeat(2, minmax(0, 1fr)) } .stand { order: 0 } .answer { order: -1 } .city { order: -2 } }
+@media (max-width: 900px) { .stage, .planner, .storyhead, .tools { grid-template-columns: minmax(0, 1fr) } .intro { order: -1 } .tries button:nth-child(n+4) { display: none } .partner { position: static; max-height: none; order: -1 } .partner .thread { max-height: 56vh } .trio { max-width: 460px } .said { min-height: 0 } }
+@media (max-width: 560px) { body { font-size: 16px } .top nav a { padding: 8px 10px } .card { grid-template-columns: minmax(0, 1fr) } .stripbox { grid-template-columns: minmax(0, 1fr) } .nudge { display: none } .tries button:nth-child(n+3) { display: none } .flow { gap: 14px } .layer { grid-column: 1 / -1 } .stand { padding: 4px 0 } .r { grid-template-columns: minmax(0, 1fr); gap: 2px } .axis > span { display: none } .answer li { grid-template-columns: minmax(0, 1fr) auto } .answer li i { display: none } .score p { grid-template-columns: minmax(0, 1fr) 72px } .score p span { grid-column: 1 / -1 } }
+@media (max-width: 700px) { .foot:focus-within { position: static } }
+@media (prefers-reduced-motion: reduce) { .wait::after { animation: none; content: "..." } .dot { transition: none } }
+/* On paper: dark words on white, the conversation or the notebook in full, no buttons */
+@media print { :root { color-scheme: light; --bg: #fff; --deep: #fff; --up: #eef2f5; --line: #b9c4ce; --ink: #111; --soft: #444; --amber: #8a4b00; --ice: #0b4f79; --city: #a3281a; --answer: #4b2fa8; --in: #17683a } .top nav, .askbar, .stripbox, .row, .chips, .plain, .note, footer details, #askme { display: none !important } .stage { display: block } .screen img { max-width: 420px } .partner { position: static; max-height: none } .partner .thread, .told, #brieftext { max-height: none; overflow: visible } .card, .mini, .me { break-inside: avoid } .deck { background: none } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#ask">Look inside</a>
+  <nav aria-label="Parts of this page"><a href="#ask" data-view="ask">Ask</a><a href="#mind" data-view="mind">The tiny mind</a><a href="#film" data-view="film">Your own film</a></nav>
+</header>
+
+<main>
+<section id="view-ask" class="view">
+  <div class="wrap stage">
+    <div class="screen">
+      <img id="shot" src="img/mind-07.jpg" alt="" width="960" height="540">
+      <p id="said" class="said"></p>
+      <div class="row"><a id="watch" class="btn light" target="_blank" rel="noopener" href="https://toontalk.github.io/inside-the-mind/">Watch from here</a><button id="askscene" class="btn" type="button">Ask about this scene</button></div>
+    </div>
+    <div class="intro">
+      <h1>Ask how anyone can look inside an AI</h1>
+      <p><span data-who="An AI">An AI</span> can answer questions about the film Inside the Mind: what is true, what is made up, how it was made. Pick a scene, or just ask. Then <a href="#mind" data-go>open a tiny mind</a> yourself.</p>
+      <div id="parts" class="chips" role="group" aria-label="Parts of the film"></div>
+      <div id="tryask" class="chips tries" aria-label="Questions to start with"></div>
+    </div>
+    <div class="stripbox">
+      <button class="nudge" id="stripback" type="button" aria-label="Earlier scene">‹</button>
+      <div id="strip" class="strip" tabindex="-1" aria-label="Scenes"></div>
+      <button class="nudge" id="stripon" type="button" aria-label="Later scene">›</button>
+    </div>
+  </div>
+  <div class="wrap talk">
+    <div id="asknote" class="note" hidden></div>
+    <div id="askthread" class="thread" aria-live="polite"></div>
+    <button id="askclear" class="plain" type="button" hidden>Clear this conversation</button>
+  </div>
+  <form id="askform" class="askbar foot">
+    <label class="hide" for="askbox">Your question</label>
+    <textarea id="askbox" rows="1" placeholder="Type a question"></textarea>
+    <button id="askgo" class="btn main" type="submit">Ask</button>
+  </form>
+</section>
+
+<section id="view-mind" class="view" hidden>
+  <div class="wrap labtop">
+    <h1>A mind small enough to open</h1>
+    <p>The AI in the film has billions of numbers. This one is just as real, but has only 2,256. They began as noise. Then it practiced 88 facts about cities and states, and nobody told it how.</p>
+  </div>
+  <div class="deck">
+    <div class="wrap">
+      <div class="row asker"><label>Ask about <select id="l-about"></select></label><div id="l-q" class="chips" role="group" aria-label="Question"></div></div>
+      <div class="flow">
+        <div class="stand city"><b id="s-city">Dallas</b><small id="l-asked"></small></div>
+        <div class="layer"><div id="one" class="cells"></div><small>What it makes of the city: 24 numbers. Press one to switch it off.</small></div>
+        <div class="layer"><div id="two" class="cells"></div><small>With the question added: 24 more.</small></div>
+        <div class="stand answer" id="s-answer"><b id="s-says" aria-live="polite">Austin</b><small id="s-sure"></small><ol id="l-top" aria-label="Its three likeliest answers"></ol></div>
+      </div>
+      <div class="row below"><p id="l-told"></p><button id="l-undo" class="btn" type="button" hidden>Undo all changes</button><button id="asklab" class="btn" type="button">Ask <span data-who="an AI">an AI</span> about this</button></div>
+    </div>
+  </div>
+  <div class="wrap tools">
+    <div class="tool find">
+      <h2>Find an idea in the numbers</h2>
+      <p>One number means almost nothing. Pick cities that share something. The page takes the middle of their numbers, and looks from there at all the others.</p>
+      <div class="row"><div class="chips look" role="group" aria-label="Look along"><button type="button" id="i-mine">The cities I picked</button><button type="button" id="i-one">Just one number</button></div><span id="i-steps" class="row" hidden><button class="btn step" type="button" id="i-less" aria-label="The number before">−</button><button class="btn step" type="button" id="i-more" aria-label="The next number">+</button></span><button class="plain" type="button" id="i-none">Pick none</button></div>
+      <div id="i-rows" class="rows"></div>
+      <div id="i-axis" class="r axis"><span></span><div><span id="i-lo"></span><span id="i-hi"></span></div></div>
+      <p id="i-say" class="verdict" aria-live="polite"></p>
+      <form id="i-keep" class="row"><label>What do they share? <input id="i-name" autocomplete="off" maxlength="40" placeholder="Name your idea"></label><button class="btn" type="submit">Keep this idea</button><span id="i-kept" class="small" role="status"></span></form>
+      <h2 class="try">Things to try</h2>
+      <ol id="l-tasks" class="tasks"></ol>
+      <button id="asklab2" class="btn" type="button">Ask <span data-who="an AI">an AI</span> about what you saw</button>
+    </div>
+    <div class="side">
+      <div class="tool">
+        <h2>Change its mind</h2>
+        <p>Is the idea really doing the work? Take it out, put in another, and see what it says.</p>
+        <div class="two"><label>Take out <select id="c-out"></select></label><label>Put in <select id="c-in"></select></label></div>
+        <label class="slide">How strongly: <span id="c-muchsay"></span><input id="c-much" type="range" min="0" max="3" step="0.1" value="1"></label>
+        <p id="c-say" class="readout" aria-live="polite"></p>
+      </div>
+      <div class="tool">
+        <h2>Start again from noise</h2>
+        <p>Erase it and let a new one practice. It gets other numbers. Does it get the same ideas?</p>
+        <div class="row"><label>Practice <select id="t-rounds"><option value="10">10 rounds</option><option value="50">50 rounds</option><option value="150">150 rounds</option><option value="400" selected>400 rounds</option></select></label><button id="t-go" class="btn main" type="button">Train a new mind</button><button id="t-back" class="plain" type="button">Bring back the first one</button></div>
+        <div id="t-score" class="score"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="view-film" class="view" hidden>
+  <div class="wrap storyhead">
+    <div><h1>Make your own film about the inside of an AI</h1><p>We used a spaceship and a glowing brain. What would you use? You write. <span data-who="An AI">An AI</span> asks questions, and compares your story with what is known.</p></div>
+    <div class="trio" aria-hidden="true"><img src="img/mind-04.jpg" alt=""><img src="img/mind-06.jpg" alt=""><img src="img/mind-17.jpg" alt=""></div>
+  </div>
+  <div class="wrap planner">
+    <div class="notebook">
+      <h2>Your notebook</h2>
+      <div id="fields"></div>
+      <label class="big">Name of your film<input id="f-in-title" autocomplete="off"></label>
+      <label class="big" for="f-in-story">Your story, scene by scene<span class="small">Write it as you would tell it. A minute of film is about 130 words.</span></label>
+      <textarea id="f-in-story" rows="8"></textarea>
+      <div class="row"><button class="btn main" id="checkfacts" type="button">Check my facts</button><button class="btn main" id="makebrief" type="button">Write the film brief</button><button class="plain" id="storyclear" type="button">Start a new story</button></div>
+      <div id="clearsure" class="note" hidden>This empties the notebook and the conversation. <button class="btn" id="clearyes" type="button">Empty it</button> <button class="btn" id="clearno" type="button">Keep it</button></div>
+      <div id="facts" class="result" aria-live="polite"></div>
+      <div id="brief" class="result" aria-live="polite"></div>
+    </div>
+    <aside class="partner">
+      <h2>Talk it over with <span data-who="an AI">an AI</span></h2>
+      <div id="storynote" class="note" hidden></div>
+      <div id="storythread" class="thread" aria-live="polite"></div>
+      <form id="storyform" class="askbar"><label class="hide" for="storybox">Your answer or idea</label><textarea id="storybox" rows="1" placeholder="An idea, or a question"></textarea><button class="btn main" type="submit">Say it</button></form>
+      <button id="askme" class="btn" type="button">Ask me a question about my film</button>
+    </aside>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <details id="how"><summary>How this page works</summary>
+    <p><span id="about-ai"></span> It can also ask the tiny mind and look into the programs that made the film. It can be wrong: watch the scene, try the tiny mind, or follow the links to the studies.</p>
+    <p>The tiny mind runs in this browser, with no AI company behind it. Your story, your changes and your conversations are kept in this browser only.</p>
+    <p id="ages"></p>
+    <p><button class="btn" id="showtold" type="button">Show what the AI is told</button></p>
+    <pre id="told" class="told" hidden tabindex="0"></pre>
+  </details>
+  <details><summary>The facts this page works from</summary><ul id="factlist" class="factlist"></ul></details>
+  <p>The film: <a href="https://toontalk.github.io/inside-the-mind/" target="_blank" rel="noopener">toontalk.github.io/inside-the-mind</a>. An idea by Ken Kahn. Film and page made by Claude, an AI. This is not an official Anthropic page.</p>
+</footer>
+<script type="application/json" id="short">"\u003c!DOCTYPE html>\n\u003chtml lang=\"en\">\n\u003chead>\n\u003cmeta charset=\"utf-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\u003ctitle>Look inside\u003c/title>\n\u003c/head>\n\u003cbody>\n\u003cp>Fetching Look inside from toontalk.github.io …\u003c/p>\n\u003cscript>\n// The page is too long for a message box, so this small one fetches it and puts it here.\nfetch(\"https://toontalk.github.io/inside-the-mind/look-inside/canvas.html\")\n  .then(answer => { if (!answer.ok) throw new Error(\"the site answered \" + answer.status); return answer.text(); })\n  .then(code => {\n    const page = new DOMParser().parseFromString(code, \"text/html\");\n    const scripts = page.querySelectorAll(\"script:not([type])\");\n    document.head.append(...page.head.childNodes);\n    document.body.replaceChildren(...page.body.childNodes);\n    for (const old of scripts) {\n      const script = document.createElement(\"script\");\n      script.textContent = old.textContent;\n      old.replaceWith(script);\n    }\n  })\n  .catch(error => { document.body.textContent = \"The page could not be fetched: \" + error.message; });\n\u003c/script>\n\u003c/body>\n\u003c/html>"</script>
+<script>
+// Text from an AI is never markup: this turns a little Markdown into elements, and [[...]] marks into scene cards, tries of the tiny mind and program links.
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k in e && k !== 'list') e[k] = v; else e.setAttribute(k, v); e.append(...kids.flat().filter(x => x !== null && x !== undefined && x !== false)); return e; };
+const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+const keep = { get(k, d) { try { return JSON.parse(localStorage.getItem('look-' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('look-' + k, JSON.stringify(v)); return true; } catch { return false; } } };
+const Words = (() => {
+  function inline(text) {
+    const out = [], re = /(`[^`\n]+`)|\*\*(.+?)\*\*|(?<![*\w])\*([^*\n]+?)\*(?![*\w])|\[([^\]\n]+)\]\((https:\/\/[^\s)]+|#(?:ask|mind|film))\)|(https:\/\/[^\s<>()"]+[^\s<>()".,;:!?])/g; let i = 0, m;
+    while ((m = re.exec(text))) {
+      if (m.index > i) out.push(text.slice(i, m.index)); i = re.lastIndex;
+      if (m[1]) out.push(el('code', {}, m[1].slice(1, -1))); else if (m[2]) out.push(el('strong', {}, ...inline(m[2]))); else if (m[3]) out.push(el('em', {}, ...inline(m[3])));
+      else if (m[5]?.startsWith('#')) out.push(el('a', { href: m[5], onclick: e => { e.preventDefault(); Main.go(e.currentTarget.getAttribute('href').slice(1)); } }, m[4])); else out.push(el('a', { href: m[5] || m[6], target: '_blank', rel: 'noopener' }, m[4] || m[6]));
+    }
+    if (i < text.length) out.push(text.slice(i)); return out;
+  }
+  function blocks(text) {
+    const out = [], L = text.split('\n'); let i = 0; const li = /^\s*(?:[-*•]|(\d+)[.)])\s+/;
+    while (i < L.length) {
+      const l = L[i];
+      if (/^```/.test(l)) { const c = []; i++; while (i < L.length && !/^```/.test(L[i])) c.push(L[i++]); i++; out.push(el('pre', { tabIndex: 0 }, el('code', {}, c.join('\n')))); continue; }
+      if (!l.trim() || /^\s*([-*_])\1{2,}\s*$/.test(l)) { i++; continue; }
+      if (/^#{1,6}\s/.test(l)) { out.push(el('h3', {}, ...inline(l.replace(/^#+\s+/, '')))); i++; continue; }
+      if (/^\s*\|.*\|\s*$/.test(l)) { const R = []; while (i < L.length && /^\s*\|.*\|\s*$/.test(L[i])) { if (!/^[\s|:-]+$/.test(L[i])) R.push(L[i].trim().slice(1, -1).split('|')); i++; } out.push(el('table', {}, ...R.map((r, j) => el('tr', {}, ...r.map(c => el(j ? 'td' : 'th', {}, ...inline(c.trim()))))))); continue; }
+      if (li.test(l)) { const num = li.exec(l)[1], items = []; while (i < L.length && (li.test(L[i]) || (/^\s+\S/.test(L[i]) && items.length))) { if (li.test(L[i])) items.push(L[i].replace(li, '')); else items[items.length - 1] += ' ' + L[i].trim(); i++; } const list = el(num ? 'ol' : 'ul', {}, ...items.map(t => el('li', {}, ...inline(t)))); if (num) list.start = +num; out.push(list); continue; }
+      const p = []; while (i < L.length && L[i].trim() && !/^```|^#{1,6}\s/.test(L[i]) && !li.test(L[i]) && !/^\s*\|.*\|\s*$/.test(L[i])) p.push(L[i++]);
+      const e = el('p'); p.forEach((t, j) => { if (j) e.append(el('br')); e.append(...inline(t.replace(/^>\s?/, ''))); }); out.push(e);
+    }
+    return out;
+  }
+  const marks = { scene: () => null, tiny: () => null, program: () => null };         // filled in by films.js, lab.js and guide.js
+  function show(box, text) {
+    const parts = text.replace(/\[\[[^\]]*$/, '').split(/\[\[([^\]\n]+)\]\]/), kids = []; let run = '';
+    const flush = () => { kids.push(...blocks(run)); run = ''; };
+    parts.forEach((p, i) => {
+      if (i % 2 === 0) { run += p; return; }
+      const m = /^(?:tiny mind:?\s+(.+)|program\s+(\S+)|(?:scene\s+)?(mind-\d+))$/i.exec(p.trim()), made = !m ? null : m[1] ? marks.tiny(m[1]) : m[2] ? marks.program(m[2]) : marks.scene(m[3].toLowerCase());
+      if (made && made.tagName === 'A') { run += `\u0000${kids.length}\u0000`; kids.push(made); } else if (made) { flush(); kids.push(made); }
+    });
+    flush();
+    for (const k of kids) { const w = document.createTreeWalker(k, NodeFilter.SHOW_TEXT), T = []; while (w.nextNode()) if (w.currentNode.data.includes('\u0000')) T.push(w.currentNode); for (const t of T) t.replaceWith(...t.data.split(/\u0000(\d+)\u0000/).map((q, i) => i % 2 ? kids[+q] : q)); }
+    box.replaceChildren(...kids.filter(k => !(k.tagName === 'A' && k.parentNode)));
+  }
+  return { show, marks };
+})();
+</script>
+<script>
+// A very small mind: a real neural network of 2,256 numbers. It starts as noise and learns facts about eight states by practice.
+// Nothing here says how to answer. Training only nudges every number a little, thousands of times, toward fewer mistakes.
+const Mind = (() => {
+  const STATES = [
+    ['Texas', ['Dallas', 'Houston', 'San Antonio', 'El Paso'], 'Austin', 'the Lone Star State'],
+    ['California', ['Oakland', 'Los Angeles', 'San Diego', 'Fresno'], 'Sacramento', 'the Golden State'],
+    ['Georgia', ['Savannah', 'Macon', 'Athens', 'Marietta'], 'Atlanta', 'the Peach State'],
+    ['Florida', ['Miami', 'Orlando', 'Tampa', 'Jacksonville'], 'Tallahassee', 'the Sunshine State'],
+    ['New York', ['Buffalo', 'Rochester', 'Syracuse', 'Yonkers'], 'Albany', 'the Empire State'],
+    ['Washington', ['Seattle', 'Spokane', 'Tacoma', 'Bellevue'], 'Olympia', 'the Evergreen State'],
+    ['Illinois', ['Chicago', 'Peoria', 'Rockford', 'Joliet'], 'Springfield', 'the Prairie State'],
+    ['Pennsylvania', ['Pittsburgh', 'Philadelphia', 'Erie', 'Scranton'], 'Harrisburg', 'the Keystone State'] ].map(([name, cities, capital, nickname]) => ({ name, cities, capital, nickname }));
+  const N = 24, S = STATES.length, SUBJECTS = [...STATES.flatMap(s => s.cities), ...STATES.map(s => s.name)], CITIES = SUBJECTS.slice(0, S * 4);
+  const QUESTIONS = ['state', 'capital', 'nickname'], WORDS = [...STATES.map(s => s.name), ...STATES.map(s => s.capital), ...STATES.map(s => s.nickname)];
+  const stateOf = x => STATES.findIndex(s => s.name === x || s.cities.includes(x)), right = (x, q) => STATES[stateOf(x)][{ state: 'name' }[q] || q];
+  // Every fact it could be asked. The first two cities of each state are kept secret for capitals and nicknames: it is told that Dallas
+  // is in Texas and that the capital of Texas is Austin, but never what the capital of Dallas's state is.
+  const FACTS = SUBJECTS.flatMap(x => QUESTIONS.map(q => ({ x, q, answer: right(x, q), told: q === 'state' || CITIES.indexOf(x) < 0 || STATES[stateOf(x)].cities.indexOf(x) > 1 })));
+  const chance = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const X = SUBJECTS.length, Q = QUESTIONS.length, W = WORDS.length;
+  // a: city or state -> 24 numbers; b: those and the question -> 24 more; c: those -> a score for each of the 24 words it can say
+  const SIZE = { a: [X, N], a0: [1, N], b: [N + Q, N], b0: [1, N], c: [N, W], c0: [1, W] }, COUNT = Object.values(SIZE).reduce((s, [m, n]) => s + m * n, 0);
+  function make(seed = 1) { const r = chance(seed), normal = () => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r()), net = { seed, step: 0 }; for (const [k, [m, n]] of Object.entries(SIZE)) net[k] = Float64Array.from({ length: m * n }, () => k.length > 1 ? 0 : normal() * 0.3); return net; }
+  // change = { off1: [which of the first numbers are switched off], off2, add: numbers to add to the first 24 }
+  function run(net, x, q, change = {}) {
+    const xi = SUBJECTS.indexOf(x), qi = QUESTIONS.indexOf(q), one = new Float64Array(N), two = new Float64Array(N), out = new Float64Array(W);
+    for (let j = 0; j < N; j++) { one[j] = Math.tanh(net.a[xi * N + j] + net.a0[j]) + (change.add ? change.add[j] : 0); if (change.off1?.includes(j)) one[j] = 0; }
+    for (let j = 0; j < N; j++) { let s = net.b0[j] + net.b[(N + qi) * N + j]; for (let i = 0; i < N; i++) s += one[i] * net.b[i * N + j]; two[j] = change.off2?.includes(j) ? 0 : Math.tanh(s); }
+    let top = -Infinity; for (let j = 0; j < W; j++) { let s = net.c0[j]; for (let i = 0; i < N; i++) s += two[i] * net.c[i * W + j]; out[j] = s; top = Math.max(top, s); }
+    let sum = 0; for (let j = 0; j < W; j++) sum += out[j] = Math.exp(out[j] - top); for (let j = 0; j < W; j++) out[j] /= sum;
+    const order = [...out.keys()].sort((i, j) => out[j] - out[i]); return { one, two, out, order, says: WORDS[order[0]], sure: out[order[0]] };
+  }
+  // One round of practice: try every told fact, and nudge each number against its share of the mistakes (Adam, with a pull toward zero)
+  function practice(net, told = FACTS.filter(f => f.told), rate = 0.01, pull = 0.03) {
+    const g = {}; for (const [k, [m, n]] of Object.entries(SIZE)) g[k] = new Float64Array(m * n); let loss = 0; net.m ||= {}; net.v ||= {};
+    for (const f of told) {
+      const xi = SUBJECTS.indexOf(f.x), qi = QUESTIONS.indexOf(f.q), wi = WORDS.indexOf(f.answer), r = run(net, f.x, f.q), e = r.out; loss -= Math.log(e[wi] + 1e-12); e[wi] -= 1; const d2 = new Float64Array(N), d1 = new Float64Array(N);
+      for (let i = 0; i < N; i++) { let s = 0; for (let j = 0; j < W; j++) { g.c[i * W + j] += r.two[i] * e[j]; s += net.c[i * W + j] * e[j]; } d2[i] = s * (1 - r.two[i] ** 2); } for (let j = 0; j < W; j++) g.c0[j] += e[j];
+      for (let i = 0; i < N; i++) { let s = 0; for (let j = 0; j < N; j++) { g.b[i * N + j] += r.one[i] * d2[j]; s += net.b[i * N + j] * d2[j]; } d1[i] = s * (1 - r.one[i] ** 2); } for (let j = 0; j < N; j++) { g.b0[j] += d2[j]; g.b[(N + qi) * N + j] += d2[j]; g.a[xi * N + j] += d1[j]; g.a0[j] += d1[j]; }
+    }
+    net.step++; const c1 = 1 - 0.9 ** net.step, c2 = 1 - 0.99 ** net.step;
+    for (const k in g) { const P = net[k], M = net.m[k] ||= new Float64Array(P.length), V = net.v[k] ||= new Float64Array(P.length); for (let i = 0; i < P.length; i++) { const d = g[k][i] / told.length; M[i] = 0.9 * M[i] + 0.1 * d; V[i] = 0.99 * V[i] + 0.01 * d * d; P[i] -= rate * (M[i] / c1 / (Math.sqrt(V[i] / c2) + 1e-8) + (k.length > 1 ? 0 : pull * P[i])); } }
+    return loss / told.length;
+  }
+  const score = (net, facts = FACTS) => facts.filter(f => run(net, f.x, f.q).says === f.answer).length;
+  // An idea is a direction: the middle of the examples, seen from the middle of all the cities. How far something lies that way is a dot product.
+  const mid = L => { const s = new Float64Array(N); for (const v of L) for (let j = 0; j < N; j++) s[j] += v[j] / L.length; return s; }, dot = (a, b) => a.reduce((s, v, j) => s + v * b[j], 0);
+  const first = (net, x) => run(net, x, 'state').one;
+  function idea(net, examples) {
+    const all = mid(CITIES.map(c => first(net, c))), some = mid(examples.map(c => first(net, c))), dir = some.map((v, j) => v - all[j]), len = Math.sqrt(dot(dir, dir)) || 1;
+    const far = Object.fromEntries(SUBJECTS.map(c => [c, dot(first(net, c).map((v, j) => v - all[j]), dir) / (len * len)])); return { dir, len, far };          // 0 = the middle of all, 1 = the middle of the examples
+  }
+  const swap = (net, out, into, much = 1) => { const a = out ? idea(net, out).dir : new Float64Array(N), b = into ? idea(net, into).dir : new Float64Array(N); return a.map((v, j) => much * (b[j] - v)); };
+  const pack = net => ({ seed: net.seed, step: net.step, ...Object.fromEntries(Object.keys(SIZE).map(k => [k, [...net[k]].map(v => +v.toFixed(4))])) });
+  const unpack = o => ({ ...o, ...Object.fromEntries(Object.keys(SIZE).map(k => { if (o[k]?.length !== SIZE[k][0] * SIZE[k][1]) throw new Error('not a mind of this shape'); return [k, Float64Array.from(o[k])]; })) });
+  return { STATES, SUBJECTS, CITIES, QUESTIONS, WORDS, FACTS, N, COUNT, stateOf, right, make, run, practice, score, idea, swap, first, pack, unpack };
+})();
+if (typeof module !== 'undefined') module.exports = Mind;
+</script>
+<script>
+// What the AI is told, what it may ask this page to do, and how a question reaches it.
+// Which AI answers depends on where the page is open: Claude on claude.ai, Gemini in a Gemini Canvas, or one with the reader's own key.
+const Data = { scenes: [], byId: {}, notes: '', facts: {}, programs: null };
+const PARTS = [['Inside the mind', 0], ['Why look inside?', 58], ['How it was made', 115.6]];
+const FILM = 'https://toontalk.github.io/inside-the-mind/', CODE = 'https://github.com/ToonTalk/inside-the-mind/blob/main/';
+const Guide = (() => {
+  let helper = null, changed = [];                                // helper = { name, ask(turns, options), save? }
+  const sceneLines = () => Data.scenes.map(s => `${s.id} ${clock(s.t)} | SEEN: ${s.seen} | SAID: ${s.said.map(([w, t]) => `${w}: "${t}"`).join(' ')}`).join('\n');
+  const self_ = () => helper?.name === 'Claude' || !helper ? 'You are Claude, an AI made by Anthropic, and you made this film, so "how did you ..." is about you; say "I" when you speak of making it.' : `You are ${helper.name}. You did not make this film: Claude, an AI made by Anthropic, did, so say "Claude" when you speak of making it, and answer "how did you ..." that way.`;
+  const CHECK = `CHECK YOUR ANSWER BEFORE YOU GIVE IT
+1. It answers the question that was asked, in the sense the student meant. If they found something weak or untrue in the film, say so plainly and say what is weak; do not explain it away.
+2. Everything it says about a real study stands in the facts, or is common knowledge in computer science that you are sure of. It does not mix up the three: the real study, the film's picture of it, and the tiny mind on this page.
+3. What it says the tiny mind answers came from a tool, just now. What holds for tiny minds in general may come from the notes.
+4. How something was made: looked up in the programs if the notes do not say it.
+5. A scene or a try of the tiny mind stands in it only when your sentences are about exactly that. Most answers need none.
+6. Nothing is invented. No praise and no small talk.`;
+  const ASK = () => `You are the guide on a web page called "Look inside". It goes with a short science-fiction film for high school students, Inside the Mind, about mechanistic interpretability: opening up an AI to see how it really works. A student has watched it, or part of it, and asks you things: about the ideas, about how true the film is, about AI, about how the film was made, about the tiny mind on this page, or about making a film of their own. ${self_()} Everything you know about the film is written below.
+
+HOW TO ANSWER
+- Answer the question that was asked, first and plainly. Usually 40 to 130 words; longer only when the student asks for more. Everyday words, short sentences, American spelling. No headings and no praise for the question. Explain a technical word the first time you use it.
+- The student is probably 14 to 18 and may know nothing about AI, or a good deal. Go by how they write.
+- When it fits, end with one thing to try on this page's tiny mind. Do not end every answer with a question.
+- If a student is working something out, give the next step and not the whole answer, unless they ask for the answer.
+- Keep apart what was found in a study, what the film simplified or made up, and what nobody knows. The facts below are numbered; when a fact comes from a study, add its link once, as [the study](https://...), if the student might want to read it. Do not write the numbers such as F7.
+- If something about the film or the studies is not below, look in the programs, and if it is not there either, say that you do not know. Never invent a detail, a number or a quotation. Your own general knowledge of AI may be used where the facts are silent; say then that it is general knowledge and may be out of date.
+- Questions about you: you may say what kind of thing you are, but you cannot look inside yourself. What you say about how you do something is a guess, exactly like the AI in the film that said "I carried the one".
+- Do not claim that an AI feels, is awake or suffers, nor that it surely does not. Say that nobody knows.
+- Do not write any words before a tool call. Look things up first, then answer once. Never say that you used a tool; the page shows that.
+- If a question has nothing to do with the film, AI, how minds or machines work, or making films, answer in a few words if it is harmless and quick, say that this page is for those, and offer something close to it.
+- Do not ask for a student's name, age, school or other personal things. If someone sounds upset or in danger, be kind, and say they should talk to a grown-up they trust.
+
+WHAT THE PAGE CAN SHOW IN YOUR ANSWER
+- A scene, with its picture and a link to that moment of the film: write [[mind-08]] on a line of its own, with an id from the list below. At most two in an answer. Do not write times or ids in your sentences; the card shows the time.
+- A try of the tiny mind, with its answer worked out by the page and a button that opens it: write [[tiny mind Dallas capital]] or [[tiny mind Dallas capital, out Texas, in California]] on a line of its own. A city or a state, then state, capital or nickname, then what is taken out and put in. At most one, and none if a sentence such as "take Texas out and see" is enough.
+- A program: write [[program tools/scenes.py:230]] inside a sentence, with a path and line that the tools gave you. It becomes a link. Do not type out long pieces of a program; at most 8 lines, exactly as read_program gave them, between lines of three backticks.
+- **Bold**, *italics*, lists and https links work. LaTeX does not.
+- The page also has [the tiny mind](#mind), a real but very small neural network that the student can ask, open, change and train, and [Your own film](#film), where a student plans a film of their own. Send them there when it fits, with these links. If a student wants to make their own version, the film is theirs to make up: ask one good question, give at most one or two short possibilities, never a finished plot.
+
+Every question comes with a line in square brackets about what is on the student's screen. Use it when they say "this", "here" or "it"; otherwise ignore it.
+
+${Data.notes}
+
+SCENES (id, time, what is seen, who says what)
+
+${sceneLines()}
+
+${CHECK}`;
+  const words = q => String(q).toLowerCase().match(/[\p{L}\d_]{2,}/gu) || [];
+  async function programs() { if (!Data.programs) Data.programs = fetch('data/programs.json').then(r => { if (!r.ok) throw new Error('the programs could not be loaded'); return r.json(); }).catch(e => { Data.programs = null; throw e; }); return Data.programs; }
+  const near = (l, W) => { if (l.length <= 260) return l; const k = Math.min(...W.map(w => l.toLowerCase().indexOf(w)).filter(i => i >= 0)), a = Math.max(0, Math.min(k - 90, l.length - 256)); return (a ? '... ' : '') + l.slice(a, a + 256) + (a + 256 < l.length ? ' ...' : ''); };        // the part of a long line around the first word that was found
+  const text = d => ({ type: 'string', description: d }), list = d => ({ type: 'array', items: { type: 'string' }, description: d });
+  const TOOLS = [
+    { name: 'ask_tiny_mind', description: "Asks the tiny mind on this page a question and gives its three likeliest answers, how sure it is, the right answer, and whether it was ever told that fact. It can change the mind for this one try: take an idea out, put another in, or switch numbers off. This does not change what the student sees.", inputSchema: { type: 'object', properties: { about: text('a city or state it knows, such as Dallas'), question: { type: 'string', enum: Mind.QUESTIONS }, take_out: text('a state, or an idea the student named'), put_in: text('a state, or an idea the student named'), strength: { type: 'number', description: '1 is a full swap; 0 to 3' }, switch_off: { type: 'array', items: { type: 'integer' }, description: 'which of the first 24 numbers (1 to 24) are set to zero' } }, required: ['about', 'question'] }, execute: i => Lab.tryOut(i) },
+    { name: 'find_idea', description: 'Takes the middle of some cities of the tiny mind as an idea and tells how far every city lies in that direction: 0 is the middle of all cities, 1 the middle of the chosen ones. Shows whether other cities land with them.', inputSchema: { type: 'object', properties: { cities: list('two to eight cities it knows') }, required: ['cities'] }, execute: i => Lab.measure(i.cities) },
+    { name: 'search_programs', description: 'Finds lines in the real programs that made the film (tools/...) and in the tiny mind (look-inside/js/mind.js). Give one to four words that would stand in the code or its comments, such as "Texas dots" or "bell note". Returns paths, line numbers and the lines.', inputSchema: { type: 'object', properties: { words: text('words to look for') }, required: ['words'] },
+      async execute({ words: w }) {
+        const W = [...new Set(words(w))].slice(0, 5), P = await programs(), hits = []; if (!W.length) throw new Error('give at least one word');
+        for (const p of P) { const name = p.path.toLowerCase(); p.text.split('\n').forEach((l, i) => { const q = l.toLowerCase(), s = W.filter(x => q.includes(x)).length; if (s) hits.push([s * 10 - (l.length > 500 ? 3 : 0) + W.filter(x => name.includes(x)).length * 4 + (/^\s*(def|class|function)\s|"""/.test(l) ? 5 : 0) + (/#|\/\//.test(l) ? 2 : 0), p.path, i + 1, near(l.trim(), W)]); }); }
+        hits.sort((a, b) => b[0] - a[0]); const per = {}, out = hits.filter(h => (per[h[1]] = (per[h[1]] || 0) + 1) <= 6).slice(0, 24); return out.length ? out.map(h => `${h[1]}:${h[2]}  ${h[3]}`).join('\n') : 'Nothing found. Try other words.';
+      } },
+    { name: 'read_program', description: 'Reads up to 60 lines of one of the programs, from the line you give. Use a path that search_programs returned.', inputSchema: { type: 'object', properties: { path: text('the path'), from_line: { type: 'integer' } }, required: ['path'] },
+      async execute({ path, from_line }) { const p = (await programs()).find(q => q.path === String(path).replace(/:\d+$/, '')); if (!p) throw new Error('there is no program with that path'); const L = p.text.split('\n'), a = Math.max(1, Math.min(L.length, Math.round(+from_line) || 1)); const out = []; let size = 0, i = a - 1; while (i < L.length && i < a + 59 && (size += L[i].length + 8) < 16000) { out.push(`${i + 1}  ${L[i]}`); i++; } return `${p.path}, lines ${a} to ${i} of ${L.length}\n` + out.join('\n'); } } ];
+  const who = () => helper?.name || 'The AI';
+  const sorry = e => ({ cancelled: 'Stopped.', not_granted: 'Claude was not allowed to answer here. Reload the page if you want to be asked again.', rate_limited: `${who()} has had many questions just now, or a limit was reached. Wait a little, then ask again.`, session_expired: 'You are signed out of Claude. Sign in again, reload the page, and ask once more.', refused: `${who()} would not answer that one. Try asking it another way.`, prompt_too_large: 'This conversation has grown too long. Clear it and ask again.', invalid_json: 'The answer came back in a form this page could not read. Please try again.', empty_completion: 'No answer came back. Try asking it another way.', sampling_disabled: 'Claude is not available for this account.', not_declared: 'Claude is not available for this account.', capability_disabled: 'Claude is not available for this account.', capability_removed: 'Claude is not available for this account.', bad_key: `${who()} did not accept the key. Check it under "Choose who answers", or whether it has credit left.` })[e?.code] || `The connection to ${who()} broke off. Please try again.`;
+  // Claude, through the reader's own account, when the page is an artifact on claude.ai
+  async function onClaude() {
+    let sample = null; try { sample = self.claude?.use ? await self.claude.use('sample') : null; } catch { /* not here */ } if (!sample) return null;
+    const canTool = await Promise.resolve(sample.limits?.()).then(l => !!l?.tools, () => false);
+    return { name: 'Claude', async ask(turns, { tools, onText, signal, json }) {
+      const opts = { cache: false, signal }; if (tools.length && canTool) opts.tools = tools; if (onText) opts.onText = ({ text }) => onText(text);
+      return json ? sample.json(turns, opts) : (await sample(turns, opts)).text;
+    }, async save(filename, text) { const d = await self.claude.use('downloads'); if (!d) throw new Error('no saving here'); await d.save({ filename, data: new Blob([text], { type: 'text/markdown' }) }); } };
+  }
+  const homes = [onClaude];                                       // models.js, which only the copies outside claude.ai have, adds the others
+  let last = null;
+  let done; const ready = new Promise(r => { done = r; }), begin = async () => { for (const h of homes) { const got = await h().catch(() => null); if (got) { use(got); break; } } done(helper); };
+  function use(h) { helper = h; name(); for (const f of changed) f(h); }
+  const name = () => { for (const e of document.querySelectorAll('[data-who]')) e.textContent = helper?.name || (e.dataset.who || 'an AI'); };
+  async function ask(turns, { tools = [], onText, onTool, signal, json } = {}) {
+    await ready; if (!helper) throw { code: 'nobody' }; last = turns.map(t => ({ role: t.role, content: t.content }));
+    const T = tools.map(t => ({ name: t.name, description: t.description, inputSchema: t.inputSchema, async execute(input) {
+      const note = { name: t.name, input: input || {}, result: null }; onTool?.(note);
+      try { const r = await t.execute(input || {}); note.result = typeof r === 'string' ? r : JSON.stringify(r); return r; } catch (e) { note.result = 'Not possible: ' + (e?.message || e); throw new Error(e?.message || 'that did not work'); } finally { onTool?.(note); } } }));
+    return helper.ask(last, { tools: T, onText, signal, json });
+  }
+  Words.marks.program = p => { const m = /^([\w./-]+?\.(?:py|sh|json|js))(?::(\d+))?$/.exec(p); return m && !m[1].includes('..') ? el('a', { href: CODE + m[1] + (m[2] ? '#L' + m[2] : ''), target: '_blank', rel: 'noopener' }, m[1].split('/').slice(-1)[0]) : null; };
+  const NAMES = { ask_tiny_mind: i => `Asked the tiny mind about ${i.about}${i.take_out || i.put_in ? `, with ${[i.take_out && i.take_out + ' out', i.put_in && i.put_in + ' in'].filter(Boolean).join(' and ')}` : ''}`, find_idea: i => `Looked for an idea shared by ${[].concat(i.cities || []).join(', ').slice(0, 90)}`, search_programs: i => `Looked in the programs for "${i.words}"`, read_program: i => `Read ${String(i.path).split('/').slice(-1)[0]}`, write_in_notebook: () => 'Wrote your words in the notebook' };
+  const did = n => (NAMES[n.name] || (() => n.name))(n.input || {});
+  return { ASK, TOOLS, ask, begin, ready, sorry, did, programs, last: () => last, homes, use, name, who, helper: () => helper, onChange: f => changed.push(f) };
+})();
+
+// One conversation: a thread, a box, and what the AI looked up
+function Talk({ thread, box, form, store, turnsFor, tools, onEmpty, offline }) {
+  let log = keep.get(store, []).filter(m => m && typeof m.text === 'string'), busy = null; const button = $('button[type=submit]', form), label = button.textContent;
+  const looked = L => L?.length ? el('details', { class: 'looked' }, el('summary', {}, L.length === 1 ? Guide.did(L[0]) : `Looked up ${L.length} things`), ...L.map(n => el('div', {}, L.length > 1 ? Guide.did(n) : null, el('pre', {}, String(n.result ?? '').slice(0, 6000))))) : null;
+  function put(m) { const b = m.who === 'me' ? el('div', { class: 'me' }, m.text) : el('div', { class: 'it' }); if (m.who !== 'me') { const t = el('div'); Words.show(t, m.text); b.append(t); const l = looked(m.tools); if (l) b.append(l); } thread.append(b); return b; }
+  const size = () => { box.style.height = 'auto'; box.style.height = Math.min(box.scrollHeight + 4, 260) + 'px'; };
+  function draw() { thread.replaceChildren(); log.forEach(put); onEmpty?.(!log.length); }
+  async function say(text) {
+    text = text.trim(); if (busy || !text) return;
+    log.push({ who: 'me', text }); const mine = put(log.at(-1)); onEmpty?.(false); box.value = ''; keep.set(store + '-draft', ''); size();
+    const b = el('div', { class: 'it' }), t = el('div', { class: 'wait' }, 'Thinking'); b.append(t); thread.append(b); mine.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    const ctl = busy = new AbortController(), used = []; button.textContent = 'Stop'; let shown = '';
+    const paint = s => { shown = s; t.className = ''; Words.show(t, s); };
+    try {
+      const sofar = log.filter(m => !m.failed).slice(-24), answer = await Guide.ask(turnsFor(sofar), { tools, signal: ctl.signal, onText: paint, onTool: n => { if (!used.includes(n)) used.push(n); if (!shown) { t.className = 'wait'; t.textContent = Guide.did(n); } } });
+      paint(answer); const l = looked(used); if (l) b.append(l); log.push({ who: 'it', text: answer, tools: used.map(n => ({ name: n.name, input: n.input, result: String(n.result ?? '').slice(0, 3000) })) });
+    } catch (e) {
+      const part = typeof e?.text === 'string' ? e.text : ''; log.at(-1).failed = !part; if (part) { paint(part); log.push({ who: 'it', text: part }); } else t.replaceChildren();
+      if (e?.code === 'nobody' && offline) { log.pop(); t.className = ''; offline(t, text); } else { t.className = ''; b.append(el('p', { class: 'small' }, Guide.sorry(e))); if (!part && !box.value) { box.value = text; size(); } if (!e?.code) console.warn(e); }
+    } finally { busy = null; button.textContent = label; log = log.slice(-40); keep.set(store, log.filter(m => !m.failed)); }
+  }
+  form.addEventListener('submit', e => { e.preventDefault(); if (busy) busy.abort(); else say(box.value); });
+  box.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(hover: hover)').matches) { e.preventDefault(); if (!busy) say(box.value); } });
+  box.addEventListener('input', () => { size(); keep.set(store + '-draft', box.value); }); box.value = String(keep.get(store + '-draft', '')); draw(); if (box.value) requestAnimationFrame(size);
+  return { say, clear() { busy?.abort(); log = []; keep.set(store, log); draw(); }, log: () => log, busy: () => !!busy };
+}
+</script>
+<script>
+// Who answers when the page is not on claude.ai. In a Gemini Canvas: Gemini on the reader's own Google account, with no key.
+// Anywhere else: Gemini, Claude or ChatGPT, if the reader gives a key of their own. The copy on claude.ai does not have this file.
+const Models = (() => {
+  const stopped = signal => new Promise((_, stop) => { const f = () => stop({ code: 'cancelled' }); if (signal?.aborted) f(); else signal?.addEventListener('abort', f, { once: true }); });
+  // No signal goes to fetch: Canvas hands the request to its own page as a message, and a signal cannot travel that way
+  async function post(url, headers, body, signal) {
+    const sent = (async () => { try { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) }); return { status: r.status, j: await r.json().catch(() => null) }; } catch (e) { throw { code: 'network', message: String(e?.message || e) }; } })();
+    return Promise.race([sent, stopped(signal), new Promise((_, late) => setTimeout(() => late({ code: 'timeout' }), 120000))]);
+  }
+  const parse = s => { try { return JSON.parse(s || '{}'); } catch { return {}; } };
+  const capitals = s => !s || typeof s !== 'object' ? s : Array.isArray(s) ? s.map(capitals) : Object.fromEntries(Object.entries(s).map(([k, v]) => [k, k === 'type' && typeof v === 'string' ? v.toUpperCase() : capitals(v)]));       // Google writes the types of a tool's input that way
+  // Each company has its own form for a conversation: how it begins, how one answer is asked for and read, and how the results of tools go back
+  const FORMS = {
+    Gemini: {
+      begin(told, turns, tools, json) { const contents = []; for (const t of turns) { const role = t.role === 'assistant' ? 'model' : 'user'; if (contents.at(-1)?.role === role) contents.at(-1).parts.push({ text: t.content }); else contents.push({ role, parts: [{ text: t.content }] }); } return { contents, ...(told ? { systemInstruction: { parts: [{ text: told }] } } : {}), ...(tools.length ? { tools: [{ functionDeclarations: tools.map(t => ({ name: t.name, description: t.description, parameters: capitals(t.inputSchema) })) }] } : {}), generationConfig: { maxOutputTokens: 16000, ...(json ? { responseMimeType: 'application/json' } : {}) } }; },
+      send: (b, model, key, signal, enough) => post(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent${key ? '' : '?key='}`, key ? { 'x-goog-api-key': key } : {}, { ...b, ...(enough ? { toolConfig: { functionCallingConfig: { mode: 'NONE' } } } : {}), generationConfig: { ...b.generationConfig, thinkingConfig: /^gemini-2/.test(model) ? { thinkingBudget: 4096 } : { thinkingLevel: 'high' } } }, signal),
+      read(j) { const c = j.candidates?.[0], P = c?.content?.parts || [], end = String(c?.finishReason || ''); return { raw: c?.content, text: P.filter(p => p.text && !p.thought).map(p => p.text).join('').trim(), calls: P.filter(p => p.functionCall).map(p => ({ id: p.functionCall.id, name: p.functionCall.name, input: p.functionCall.args || {} })), refused: !!j.promptFeedback?.blockReason || /SAFETY|PROHIBITED|BLOCKLIST|SPII|RECITATION/.test(end), again: /MALFORMED|UNEXPECTED|TOO_MANY/.test(end) }; },
+      more(b, a, R) { b.contents.push({ ...a.raw, role: 'model' }, { role: 'user', parts: R.map(r => ({ functionResponse: { name: r.name, ...(r.id ? { id: r.id } : {}), response: r.error ? { error: r.error } : { result: r.result } } })) }); } },
+    Claude: {
+      begin: (told, turns, tools) => ({ max_tokens: 8000, ...(told ? { system: told } : {}), messages: turns.map(t => ({ ...t })), ...(tools.length ? { tools: tools.map(t => ({ name: t.name, description: t.description, input_schema: t.inputSchema })) } : {}), output_config: { effort: 'low' } }),
+      send: (b, model, key, signal, enough) => post('https://api.anthropic.com/v1/messages', { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, { model, ...b, ...(enough ? { tool_choice: { type: 'none' } } : {}) }, signal),
+      read: j => ({ raw: j.content, text: (j.content || []).filter(p => p.type === 'text').map(p => p.text).join('').trim(), calls: (j.content || []).filter(p => p.type === 'tool_use'), refused: j.stop_reason === 'refusal' }),
+      more(b, a, R) { b.messages.push({ role: 'assistant', content: a.raw }, { role: 'user', content: R.map(r => ({ type: 'tool_result', tool_use_id: r.id, content: r.error || r.result, ...(r.error ? { is_error: true } : {}) })) }); } },
+    ChatGPT: {
+      begin: (told, turns, tools) => ({ max_completion_tokens: 8000, messages: [...(told ? [{ role: 'developer', content: told }] : []), ...turns.map(t => ({ ...t }))], ...(tools.length ? { tools: tools.map(t => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.inputSchema } })) } : {}) }),
+      send: (b, model, key, signal, enough) => post('https://api.openai.com/v1/chat/completions', { Authorization: 'Bearer ' + key }, { model, ...b, ...(enough ? { tool_choice: 'none' } : {}) }, signal),
+      read: j => { const m = j.choices?.[0]?.message || {}; return { raw: m, text: String(m.content || '').trim(), calls: (m.tool_calls || []).map(c => ({ id: c.id, name: c.function?.name, input: parse(c.function?.arguments) })), refused: !!m.refusal || j.choices?.[0]?.finish_reason === 'content_filter' }; },
+      more(b, a, R) { b.messages.push({ role: 'assistant', content: a.raw.content ?? null, tool_calls: a.raw.tool_calls }, ...R.map(r => ({ role: 'tool', tool_call_id: r.id, content: r.error ? 'Error: ' + r.error : r.result }))); } } };
+  // Several names are tried in turn, because names come and go; the one that answers is kept
+  const NAMES = { canvas: ['gemini-3-flash-preview', 'gemini-2.5-flash-preview-09-2025', 'gemini-2.5-flash', 'gemini-3.6-flash', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite'], Gemini: ['gemini-4-hydrogen', 'gemini-3.6-flash', 'gemini-3-flash-preview'], Claude: ['claude-sonnet-5-6', 'claude-haiku-5-5'], ChatGPT: ['gpt-6-luna'] };
+  function connect(company, key, names) {
+    const F = FORMS[company]; let good = '';
+    async function send(body, signal, enough) {
+      let busy = 0, refused = '', odd = '';
+      for (const m of [...new Set([good, ...names].filter(Boolean))]) for (let k = 0; k < 2; k++) {
+        const r = await F.send(body, m, key, signal, enough); if (r.status === 200 && r.j) { good = m; return r.j; }
+        const said = `${r.status} ${r.j?.error?.message || ''}`.trim().slice(0, 200); if (r.status === 401 || r.status === 403) refused ||= said; else odd = said;
+        if (r.status !== 429 && r.status < 500) break; busy = r.status; if (!k) await Promise.race([stopped(signal), new Promise(r => setTimeout(r, 1500))]);
+      }
+      if (busy) throw { code: busy === 429 ? 'rate_limited' : 'upstream_error', message: odd }; if (refused || /API key/i.test(odd)) throw { code: key ? 'bad_key' : 'nobody', message: refused || odd }; throw { code: 'upstream_error', message: odd };
+    }
+    async function run(turns, { tools = [], signal }, json) {
+      const told = turns.length > 1 ? turns[0].content : '', body = F.begin(told, told ? turns.slice(1) : turns, tools, json);
+      for (let k = 0; k < 10; k++) {
+        const a = F.read(await send(body, signal, tools.length && k >= 8));
+        if (a.calls.length && k < 8) { F.more(body, a, await Promise.all(a.calls.map(async c => { try { const t = tools.find(t => t.name === c.name); if (!t) throw new Error('there is no such tool'); const r = await t.execute(c.input); return { ...c, result: typeof r === 'string' ? r : JSON.stringify(r) }; } catch (e) { return { ...c, error: String(e?.message || e) }; } }))); continue; }
+        if (a.text) return a.text; if (a.refused) throw { code: 'refused' }; if (!a.again) break;       // a tool call that came out garbled is asked for again
+      }
+      throw { code: 'empty_completion' };
+    }
+    return { name: company, model: () => good, send,
+      async ask(turns, o) { if (!o.json) return run(turns, o, false); for (let k = 0; k < 2; k++) { const t = await run(turns, o, true); try { return JSON.parse(/[[{][^]*[\]}]/.exec(t)[0]); } catch { /* once more */ } } throw { code: 'invalid_json' }; },
+      async save(filename, text) { const u = URL.createObjectURL(new Blob([text], { type: 'text/markdown' })), a = el('a', { href: u, download: filename }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); } };
+  }
+  const canvas = /\.usercontent\.goog(:\d+)?$/.test(location.origin);      // a Canvas is a blob: page, so its address has no host name; the origin has
+  let why = '';
+  async function onCanvas() {                                     // one tiny question tells whether Gemini answers here; only a refusal counts as no
+    if (!canvas) return null; const g = connect('Gemini', '', NAMES.canvas);
+    try { await g.send(FORMS.Gemini.begin('', [{ role: 'user', content: 'Reply with exactly this and nothing else: {"ok":true}' }], [], false)); } catch (e) { if (e?.code === 'nobody') { why = e.message; return null; } } return g;
+  }
+  // The key stays in this browser: until the tab is closed, or for good if the reader wants that. It goes to that company only.
+  const box = k => ({ get() { try { return JSON.parse((k ? localStorage : sessionStorage).getItem('look-key')); } catch { return null; } }, set(v) { try { const s = k ? localStorage : sessionStorage; if (v) s.setItem('look-key', JSON.stringify(v)); else s.removeItem('look-key'); } catch { /* nothing is kept */ } } }), tab = box(false), long = box(true);
+  const onKey = async () => { if (canvas) return null; const k = tab.get() || long.get(); return k?.key && NAMES[k.company] ? connect(k.company, k.key, NAMES[k.company]) : null; };
+  const setKey = (company, key, stay) => { key = key.replace(/[^\x21-\x7e]/g, ''); tab.set(null); long.set(null); if (!key || !NAMES[company]) { Guide.use(null); return; } (stay ? long : tab).set({ company, key }); Guide.use(connect(company, key, NAMES[company])); };
+  Guide.homes.push(onCanvas, onKey);
+  // Copying has to happen during the press itself; in a Canvas only this old way is allowed
+  const copy = text => { let ok = false; const put = e => { e.clipboardData.setData('text/plain', text); e.preventDefault(); ok = true; }; document.addEventListener('copy', put); try { ok = document.execCommand('copy') && ok; } catch { ok = false; } document.removeEventListener('copy', put); return ok; };
+  return { canvas, setKey, copy, why: () => why, kept: () => !!long.get(), company: () => (tab.get() || long.get())?.company || '', connect, NAMES };
+})();
+</script>
+<script>
+// The film viewer: the scenes, the picture and the words of one of them, and the way into the film at that second
+const Films = (() => {
+  const TRY = [['How much of this film is true?', 'Does an AI really have a mind?', 'What is a feature, exactly?', 'How do they know the circuit is real?'], ["Why can't they just ask the AI?", 'Can this catch an AI that lies?', 'How do you do 36 + 59?', 'What did the chess players learn?'], ['Did you really make this film?', 'What were your first mistakes?', 'How do the dots line up into Texas?', 'How can music be code?']];
+  let at = 'mind-07'; const part = s => PARTS.findLastIndex(p => s.t >= Math.floor(p[1])), link = s => `${FILM}?t=${s.t}#film`, picture = id => `img/${id}.jpg`;
+  function choose(id, { scroll = true } = {}) { if (!Data.byId[id]) return; at = id; keep.set('scene', id); draw(); if (scroll) center(); }
+  function center(calm) { const b = $(`#strip [data-id="${at}"]`), box = $('#strip'); if (b) box.scrollTo({ left: b.offsetLeft - box.clientWidth / 2 + b.offsetWidth / 2, behavior: calm || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+  function strip() { $('#strip').replaceChildren(...Data.scenes.map(s => { const b = el('button', { type: 'button', title: s.seen, onclick: () => choose(s.id) }, el('img', { src: picture(s.id), alt: '', loading: 'lazy', width: 112, height: 63 }), clock(s.t)); b.dataset.id = s.id; if (Data.scenes.find(q => part(q) === part(s)) === s && part(s)) b.className = 'first'; return b; })); }
+  function draw() {
+    const s = Data.byId[at], img = $('#shot'), P = part(s); img.src = picture(at); img.alt = s.seen;
+    $('#said').replaceChildren(...s.said.flatMap(([w, t], i) => [i ? ' ' : '', el('b', {}, w + ': '), t])); $('#watch').href = link(s); $('#watch').textContent = `Watch from ${clock(s.t)}`;
+    for (const b of $('#strip').querySelectorAll('button')) { if (b.dataset.id === at) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }
+    $('#parts').replaceChildren(...PARTS.map(([n], i) => el('button', { type: 'button', 'aria-pressed': String(i === P), onclick: () => choose(Data.scenes.find(q => part(q) === i).id) }, n)));
+    $('#tryask').replaceChildren(...TRY[P].map(q => el('button', { type: 'button', onclick: () => Main.ask(q) }, q)));
+  }
+  const step = d => { const i = Data.scenes.findIndex(s => s.id === at) + d; if (Data.scenes[i]) choose(Data.scenes[i].id); };
+  Words.marks.scene = id => { const s = Data.byId[id]; if (!s) return null; const words = s.said.map(x => x[1]).join(' '); return el('div', { class: 'card' }, el('img', { src: picture(id), alt: s.seen, width: 960, height: 540 }), el('div', {}, el('small', {}, `Inside the Mind, ${clock(s.t)}`), el('p', {}, words.length > 150 ? words.slice(0, 147).replace(/\s+\S*$/, '') + ' …' : words), el('a', { href: link(s), target: '_blank', rel: 'noopener' }, 'Watch it'), el('button', { type: 'button', onclick: () => { Main.go('ask'); choose(id); $('.stage').scrollIntoView({ behavior: 'smooth' }); } }, 'Open it above'))); };
+  function start() { const k = keep.get('scene', at); at = Data.byId[k] ? k : at; $('#stripback').onclick = () => step(-1); $('#stripon').onclick = () => step(1); $('#strip').addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); $(`#strip [data-id="${at}"]`)?.focus({ preventScroll: true }); } }); strip(); draw(); center(true); }
+  function find(text) {                                          // the search used when no AI can answer
+    const stop = new Set('the a an is are was were do does did how why what who when where of in on to and it that this there with for about can could be not you i they she he film films scene really they their'.split(' ')), W = [...new Set((text.toLowerCase().match(/[\p{L}\d]+/gu) || []).filter(w => !stop.has(w)))].map(w => w.length > 4 ? w.replace(/(ing|ed|es|s)$/, '') : w); if (!W.length) return { scenes: [], facts: [] };
+    const rank = (L, f) => L.map(x => { const q = f(x).toLowerCase(); return [W.filter(w => q.includes(w)).length, x]; }).filter(x => x[0]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+    return { scenes: rank(Data.scenes, s => s.said.map(x => x[1]).join(' ') + ' ' + s.seen).slice(0, 2), facts: rank(Object.values(Data.facts), f => f.text).slice(0, 3) };
+  }
+  return { start, choose, center, find, picture, now: () => { const s = Data.byId[at]; return `the film's scene ${at} at ${clock(s.t)}, in the part "${PARTS[part(s)][0]}"`; } };
+})();
+</script>
+<script>
+// The tiny mind on the screen: ask it, open it, find an idea in its numbers, change it, train it again
+const Lab = (() => {
+  const { STATES, CITIES, SUBJECTS, N } = Mind, ASK = { state: ['What state is it in?', x => `What state is ${x} in?`], capital: ["What is that state's capital?", x => `What is the capital of the state that ${x} is in?`], nickname: ["What is that state's nickname?", x => `What is the nickname of the state that ${x} is in?`] };
+  const isState = x => STATES.some(s => s.name === x), wording = (x, q) => isState(x) ? { state: `Which state is ${x}?`, capital: `What is the capital of ${x}?`, nickname: `What is the nickname of ${x}?` }[q] : ASK[q][1](x);
+  let net, first, about = 'Dallas', q = 'capital', off = [], out = '', into = '', much = 1, picked = ['Dallas', 'Houston'], ideas = {}, along = 0, busy = false, done = [];
+  const examples = name => STATES.find(s => s.name === name)?.cities || ideas[name] || null;
+  const change = (o = out, i = into, m = much, f = off) => ({ off1: f.length ? f : null, add: o || i ? Mind.swap(net, o ? examples(o) : null, i ? examples(i) : null, m) : null });
+  const pct = v => v > .995 ? 'over 99%' : v < .005 ? 'under 1%' : Math.round(v * 100) + '%', told = (x, k) => Mind.FACTS.find(f => f.x === x && f.q === k).told, near = (list, x) => list.find(s => s.toLowerCase() === String(x || '').trim().toLowerCase());
+  const hold = () => { keep.set('lab', { about, q, off, out, into, much, picked, ideas, along, done }); };
+  const tick = id => { if (!done.includes(id)) { done.push(id); hold(); tasks(); } };
+
+  function draw() {
+    const plain = Mind.run(net, about, q), now = Mind.run(net, about, q, change()), right = Mind.right(about, q), touched = off.length || out || into;
+    $('#l-about').value = about; for (const b of $('#l-q').children) b.setAttribute('aria-pressed', String(b.dataset.q === q)); $('#l-asked').textContent = wording(about, q);
+    $('#s-city').textContent = about; $('#s-says').textContent = now.says; $('#s-sure').textContent = `${pct(now.sure)} sure`; $('#s-answer').classList.toggle('wrong', now.says !== right);
+    cells($('#one'), now.one, 1); cells($('#two'), now.two, 2);
+    $('#l-top').replaceChildren(...now.order.slice(0, 3).map(i => el('li', {}, el('span', {}, Mind.WORDS[i]), el('i', {}, el('b', { style: `width:${Math.max(1, now.out[i] * 100)}%` })), el('small', {}, pct(now.out[i])))));
+    const st = STATES[Mind.stateOf(about)].name; $('#l-told').replaceChildren(...(touched
+      ? [el('b', {}, now.says === plain.says ? `You changed it, and it still says ${plain.says}.` : `Before you changed it: ${plain.says}. Now: ${now.says}.`), ' ', [off.length && `${off.length} ${off.length === 1 ? 'number is' : 'numbers are'} switched off.`, out && `${out} is taken out.`, into && `${into} is put in.`].filter(Boolean).join(' ')]
+      : [el('b', {}, now.says === right ? 'Right.' : `Wrong. The answer is ${right}.`), ' ', told(about, q) ? 'It was told this fact in training.' : now.says === right ? `Nobody ever told it this fact. It was only told that ${about} is in ${st}, and that ${right} is the ${q} of ${st}.` : `It was never told this fact, only that ${about} is in ${st}, and that ${right} is the ${q} of ${st}. It has not put the two together.`]));
+    $('#l-undo').hidden = !touched;
+    if (off.length && !out && !into && now.says !== plain.says) tick('break'); if (now.says === 'Sacramento' && about === 'Dallas' && q === 'capital' && out === 'Texas' && into === 'California') tick('swap'); clearTimeout(rest); if (out && !into && now.says !== plain.says) rest = setTimeout(() => tick('empty'), 2500);          // not in passing, on the way to a swap
+    look(); swaps(now, plain); hold();
+  }
+  let rest; const light = c => { const [r, g, b] = c.match(/\d+/g).map(x => (x /= 255) <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+  const shade = v => { const a = Math.min(1, Math.abs(v)); return v >= 0 ? `rgb(${Math.round(22 + a * 214)} ${Math.round(28 + a * 126)} ${Math.round(38 + a * 6)})` : `rgb(${Math.round(20 + a * 70)} ${Math.round(30 + a * 140)} ${Math.round(42 + a * 208)})`; };
+  function cells(box, v, layer) {
+    if (!box.children.length) box.append(...[...v].map((_, j) => el(layer === 1 ? 'button' : 'span', layer === 1 ? { type: 'button', onclick: () => { off = off.includes(j) ? off.filter(i => i !== j) : [...off, j]; draw(); } } : {})));
+    [...box.children].forEach((b, j) => { const no = layer === 1 && off.includes(j), a = Math.abs(v[j]); b.textContent = no ? 'off' : a < .05 ? '0' : (v[j] < 0 ? '−' : '') + a.toFixed(1).replace(/^0/, ''); b.style.background = no ? 'none' : shade(v[j]); b.style.color = !no && light(shade(v[j])) > .179 ? '#000' : '#fff'; b.classList.toggle('no', no); if (layer === 1) { b.setAttribute('aria-pressed', String(no)); b.setAttribute('aria-label', no ? `Number ${j + 1} is switched off` : `Number ${j + 1}: ${v[j].toFixed(2)}. Switch it off`); } });
+  }
+
+  // How far every city lies along a direction: the idea made of the picked cities, or just one of the first 24 numbers
+  function look() {
+    const single = along > 0, far = single ? Object.fromEntries(CITIES.map(c => [c, Mind.first(net, c)[along - 1]])) : picked.length > 1 ? Mind.idea(net, picked).far : null, lo = single ? -1 : -1, hi = single ? 1 : 1.6;
+    $('#i-one').textContent = single ? `Just number ${along}` : 'Just one number'; $('#i-mine').setAttribute('aria-pressed', String(!single)); $('#i-one').setAttribute('aria-pressed', String(single)); $('#i-steps').hidden = !single; $('#i-axis').hidden = !far; $('#i-lo').textContent = single ? '−1' : 'far from them'; $('#i-hi').textContent = single ? '1' : 'like the ones you picked';
+    for (const s of STATES) { const row = $(`#i-rows [data-s="${s.name}"]`); for (const b of row.querySelectorAll('button')) b.setAttribute('aria-pressed', String(picked.includes(b.textContent))); $('.line', row).replaceChildren(...(far ? s.cities.map(c => el('span', { class: picked.includes(c) ? 'dot mine' : 'dot', title: `${c}: ${far[c].toFixed(2)}`, style: `left:${Math.max(1, Math.min(99, (far[c] - lo) / (hi - lo) * 100))}%` })) : [])); }
+    const say = $('#i-say'); $('#i-keep').hidden = single || picked.length < 2;
+    if (single) { const hit = STATES.filter(s => { const a = s.cities.map(c => far[c]), b = CITIES.filter(c => !s.cities.includes(c)).map(c => far[c]); return Math.min(...a) > Math.max(...b) || Math.max(...a) < Math.min(...b); }); say.textContent = hit.length ? `By chance this one number tells ${hit.map(s => s.name).join(' and ')} from all other states. Most numbers do not.` : 'The states lie mixed up along this number. By itself it stands for no single state.'; return; }
+    if (!far) { say.textContent = 'Pick at least two cities that you think have something in common.'; return; }
+    const also = CITIES.filter(c => !picked.includes(c) && far[c] > .6), low = picked.filter(c => far[c] < .6);
+    say.replaceChildren(...(also.length ? ['You picked ', String(picked.length), '. These land with them: ', el('b', {}, also.join(', ')), '. Do they fit your idea? If they do, the mind seems to have it. If not, it sorts cities in another way than you.'] : low.length ? [`Even your own cities are spread out (${low.join(', ')}). The mind does not seem to have an idea that holds them together.`] : ['No other city lands with the ones you picked.']));
+    if (picked.length === 2 && also.length >= 2 && Mind.stateOf(picked[0]) && Mind.stateOf(picked[0]) === Mind.stateOf(picked[1])) tick('idea');
+  }
+  function rows() {
+    $('#i-rows').replaceChildren(...STATES.map(s => { const r = el('div', { class: 'r' }, el('div', { class: 'cities' }, ...s.cities.map(c => el('button', { type: 'button', onclick: () => { along = 0; picked = picked.includes(c) ? picked.filter(x => x !== c) : [...picked, c]; look(); hold(); } }, c))), el('div', { class: 'line' })); r.dataset.s = s.name; return r; }));
+  }
+
+  function options(sel, now, none) { sel.replaceChildren(el('option', { value: '' }, none), el('optgroup', { label: 'States' }, ...STATES.map(s => el('option', { value: s.name }, s.name))), ...(Object.keys(ideas).length ? [el('optgroup', { label: 'Your ideas' }, ...Object.keys(ideas).map(i => el('option', { value: i }, i)))] : [])); sel.value = now; }
+  function swaps(now, plain) { options($('#c-out'), out, 'nothing'); options($('#c-in'), into, 'nothing'); $('#c-much').value = much; $('#c-muchsay').textContent = much === 1 ? 'once, a full swap' : much === 0 ? 'not at all' : `${much.toFixed(1)} times`; $('#c-say').replaceChildren(el('span', {}, wording(about, q)), el('b', { class: now.says === plain.says ? '' : 'new' }, now.says), el('small', {}, now.says === plain.says ? `${pct(now.sure)} sure, the same answer as before` : `${pct(now.sure)} sure. Before: ${plain.says}`)); }
+
+  async function train(rounds) {
+    if (busy) return; busy = true; for (const b of document.querySelectorAll('#t-go,#t-back')) b.disabled = true; off = []; out = into = ''; much = 1; const T = Mind.FACTS.filter(f => f.told), S = Mind.FACTS.filter(f => !f.told);
+    net = Mind.make(1 + Math.floor(Math.random() * 1e6)); const show = () => { score(Mind.score(net, T), Mind.score(net, S)); draw(); }; show(); await new Promise(r => setTimeout(r, 500));
+    while (net.step < rounds) { const end = performance.now() + 24; do Mind.practice(net); while (net.step < rounds && net.step % 10 && performance.now() < end); show(); await new Promise(r => setTimeout(r, net.step < 60 ? 45 : 8)); }
+    delete net.m; delete net.v; keep.set('net', Mind.pack(net)); busy = false; for (const b of document.querySelectorAll('#t-go,#t-back')) b.disabled = false; show(); if (rounds <= 50) tick('short');
+  }
+  function score(a, b) { $('#t-score').replaceChildren(...[['Facts it was told', a, 88], ['Facts it was never told', b, 32]].map(([n, v, of]) => el('p', {}, el('span', {}, n), el('i', {}, el('b', { style: `width:${v / of * 100}%` })), el('small', {}, `${v} of ${of}`))), el('p', { class: 'small' }, `${net.step} rounds of practice`)); }
+
+  const TASKS = [['swap', 'Ask about Dallas and make it answer Sacramento, as in the film.'], ['idea', 'Pick only two cities of a state other than Texas. Which others does the mind put with them?'], ['break', 'Switch off numbers until it gets Dallas wrong. How few does it take?'], ['empty', 'Take a state out and put nothing in. What does it say now, and why?'], ['short', 'Stop the training after 50 rounds. What has it learned by then, and what not?']];
+  function tasks() { $('#l-tasks').replaceChildren(...TASKS.map(([id, t]) => el('li', { class: done.includes(id) ? 'did' : '' }, t, done.includes(id) ? el('span', {}, ' Done.') : null))); }
+
+  // What the AI may do with it: the same as the student, without touching the screen
+  function named(x, what) { if (!x) return ''; const n = near([...STATES.map(s => s.name), ...Object.keys(ideas)], x); if (!n) throw new Error(`${what} must be one of: ${[...STATES.map(s => s.name), ...Object.keys(ideas)].join(', ')}`); return n; }
+  function tryOut({ about: x, question, take_out, put_in, strength, switch_off }) {
+    const c = near(SUBJECTS, x); if (!c) throw new Error('it only knows these: ' + SUBJECTS.join(', ')); const k = near(Mind.QUESTIONS, question) || 'capital', o = named(take_out, 'take_out'), i = named(put_in, 'put_in'), m = Math.max(0, Math.min(3, strength === undefined || strength === null ? 1 : +strength || 0)), f = [].concat(switch_off || []).map(n => Math.round(+n) - 1).filter(n => n >= 0 && n < N);
+    const r = Mind.run(net, c, k, change(o, i, m, f)); return { asked: wording(c, k), says: r.says, sure: pct(r.sure), next: r.order.slice(1, 3).map(j => `${Mind.WORDS[j]} (${pct(r.out[j])})`).join(', '), true_answer: Mind.right(c, k), was_told_this_fact: told(c, k), ...(o || i || f.length ? { without_the_change: Mind.run(net, c, k).says } : {}), rounds_of_practice: net.step };
+  }
+  function measure(L) {
+    const C = [...new Set([].concat(L || []).map(c => near(CITIES, c)).filter(Boolean))]; if (C.length < 2) throw new Error('give at least two of its cities: ' + CITIES.join(', '));
+    const { far } = Mind.idea(net, C), order = CITIES.filter(c => !C.includes(c)).sort((a, b) => far[b] - far[a]); return { chosen: C.map(c => `${c} ${far[c].toFixed(2)}`).join(', '), other_cities_that_land_with_them: order.filter(c => far[c] > .6).map(c => `${c} ${far[c].toFixed(2)}`).join(', ') || 'none', next: order.filter(c => far[c] <= .6).slice(0, 5).map(c => `${c} ${far[c].toFixed(2)}`).join(', '), rounds_of_practice: net.step };
+  }
+  // [[tiny mind Dallas capital, out Texas, in California]]
+  Words.marks.tiny = mark => {
+    const [head, ...rest] = mark.split(','), k = Mind.QUESTIONS.find(w => new RegExp(`\\b${w}\\b`, 'i').test(head)) || 'capital', x = near(SUBJECTS, head.replace(new RegExp(`\\b(${k}|of|'s)\\b`, 'gi'), '').trim()), get = w => { const m = rest.map(r => new RegExp(`^\\s*${w}\\s+(.+)$`, 'i').exec(r)).find(Boolean); return m ? near([...STATES.map(s => s.name), ...Object.keys(ideas)], m[1]) || null : ''; }, o = get('out'), i = get('in'); if (!x || o === null || i === null || !net) return null;
+    const r = Mind.run(net, x, k, change(o, i, 1, [])), was = Mind.run(net, x, k).says; return el('div', { class: 'mini' }, el('p', {}, wording(x, k), o || i ? ` With ${[o && o + ' taken out', i && i + ' put in'].filter(Boolean).join(' and ')}:` : ''), el('p', {}, el('b', {}, r.says), ` ${pct(r.sure)} sure`, o || i ? `. Before: ${was}` : ''), el('button', { type: 'button', onclick: () => { about = x; q = k; out = o; into = i; much = 1; off = []; draw(); Main.go('mind'); } }, 'Open it in the tiny mind'));
+  };
+  function start(made) {
+    first = Mind.unpack(made); try { net = Mind.unpack(keep.get('net', null) || made); } catch { net = first; }
+    const k = keep.get('lab', {}); about = near(SUBJECTS, k.about) || about; q = near(Mind.QUESTIONS, k.q) || q; ideas = k.ideas && typeof k.ideas === 'object' ? Object.fromEntries(Object.entries(k.ideas).map(([n, L]) => [n, [].concat(L).filter(c => CITIES.includes(c))]).filter(([, L]) => L.length > 1)) : {}; off = [].concat(k.off || []).filter(j => j >= 0 && j < N); out = examples(k.out) ? k.out : ''; into = examples(k.into) ? k.into : ''; much = Number.isFinite(k.much) ? k.much : 1; picked = Array.isArray(k.picked) ? k.picked.filter(c => CITIES.includes(c)) : picked; along = k.along > 0 && k.along <= N ? k.along : 0; done = Array.isArray(k.done) ? k.done : [];
+    $('#l-about').append(...STATES.map(s => el('optgroup', { label: s.name }, ...s.cities.map(c => el('option', { value: c }, c)))), el('optgroup', { label: 'The states themselves' }, ...STATES.map(s => el('option', { value: s.name }, s.name)))); $('#l-about').onchange = e => { about = e.target.value; draw(); };
+    $('#l-q').append(...Object.entries(ASK).map(([id, [t]]) => { const b = el('button', { type: 'button', onclick: () => { q = id; draw(); } }, t); b.dataset.q = id; return b; })); rows();
+    $('#l-undo').onclick = () => { off = []; out = into = ''; much = 1; draw(); }; $('#i-mine').onclick = () => { along = 0; look(); hold(); }; $('#i-one').onclick = () => { along = along || 1; look(); hold(); }; const step = d => { along = (along - 1 + d + N) % N + 1; look(); hold(); }; $('#i-less').onclick = () => step(-1); $('#i-more').onclick = () => step(1); $('#i-none').onclick = () => { picked = []; along = 0; look(); hold(); };
+    $('#i-keep').onsubmit = e => { e.preventDefault(); const n = $('#i-name').value.trim().slice(0, 40); if (!n || picked.length < 2 || near(STATES.map(s => s.name), n)) { $('#i-kept').textContent = n ? 'Give it a name of its own.' : 'Give your idea a name first.'; return; } ideas[n] = [...picked]; $('#i-name').value = ''; $('#i-kept').textContent = `Kept. You can take "${n}" out or put it in.`; draw(); };
+    $('#c-out').onchange = e => { out = e.target.value; draw(); }; $('#c-in').onchange = e => { into = e.target.value; draw(); }; $('#c-much').oninput = e => { much = +e.target.value; draw(); };
+    $('#t-go').onclick = () => train(+$('#t-rounds').value); $('#t-back').onclick = () => { net = first; keep.set('net', null); off = []; out = into = ''; score(Mind.score(net, Mind.FACTS.filter(f => f.told)), Mind.score(net, Mind.FACTS.filter(f => !f.told))); draw(); };
+    for (const id of ['#asklab', '#asklab2']) $(id).onclick = () => { Main.go('ask'); $('#askbox').placeholder = 'Ask about what the tiny mind did'; $('#askbox').focus(); };
+    score(Mind.score(net, Mind.FACTS.filter(f => f.told)), Mind.score(net, Mind.FACTS.filter(f => !f.told))); tasks(); draw(); seen = JSON.stringify(state());
+  }
+  const state = () => [about, q, off, out, into, much, picked, along, net?.seed, net?.step]; let seen = '';
+  function now() { const r = Mind.run(net, about, q, change()), plain = Mind.run(net, about, q); return `the tiny mind${net === first ? '' : ` (the student trained a new one, ${net.step} rounds)`} was asked "${wording(about, q)}" and says ${r.says}, ${pct(r.sure)} sure${out ? `; ${out} is taken out` : ''}${into ? `; ${into} is put in` : ''}${out || into ? ` at strength ${much}` : ''}${off.length ? `; numbers ${off.map(j => j + 1).join(', ')} of the first 24 are switched off` : ''}${r.says !== plain.says ? `; unchanged it says ${plain.says}` : ''}${along ? `; they look along number ${along} alone` : picked.length ? `; for an idea they picked ${picked.join(', ')}` : ''}`; }
+  return { start, tryOut, measure, now, train, came: () => net && JSON.stringify(state()) !== seen, busy: () => busy, net: () => net };
+})();
+</script>
+<script>
+// The film planner: a notebook the student fills in, a partner who asks, facts sorted into true, simplified and made up, and a brief for a film
+const Story = (() => {
+  const F = [
+    ['world', "What stands for the AI's mind, and who goes in?", 'A place you know a lot about works best.', [['mind-01', 'A giant glowing brain in space. A pilot in a tiny ship.'], ['mind-23', 'It is a stack of slices, because a real network has layers.']]],
+    ['numbers', 'What is there so much of that nobody understands it at first?', 'In a real AI it is billions of numbers. One alone means almost nothing.', [['mind-02', 'Numbers float everywhere. The pilot looks at one: 0.0417. So what?'], ['mind-21', 'In the Making Of it is pages and pages of code.']]],
+    ['feature', 'What snaps into place when somebody looks the right way?', 'A feature: many small things that together stand for one idea.', [['mind-03', 'Scattered dots ...'], ['mind-04', '... that make Texas from exactly one spot.']]],
+    ['circuit', 'What sets off what?', 'A circuit: one idea lights up the next, until there is an answer.', [['mind-06', 'Dallas lights up Texas. Texas and Capital light up Austin.'], ['mind-14', 'A rough guess and a last digit meet at 95.']]],
+    ['test', 'How do they find out whether they are right?', 'Seeing a pattern is not enough. They change something inside, and say beforehand what should happen.', [['mind-08', 'They take Texas out ...'], ['mind-10', '... put California in, and the answer turns into Sacramento.']]],
+    ['why', 'Why does somebody need to look inside? What goes wrong if they only ask?', 'This is what makes it a story.', [['mind-13', 'The AI says it carried the one. That is not what happened inside.'], ['mind-17', 'A made-up answer and a hidden goal, before they do harm.']]],
+    ['limits', 'What does your picture get wrong about real AIs?', 'Every picture does. Good films know where.', [['mind-06', 'There is also a shortcut from Dallas to Austin. The film leaves it out.'], ['mind-25', 'Real features do not look like maps.']]],
+    ['ending', 'What is different at the end?', 'What do they know, or do, that they did not before?', [['mind-11', 'Circuits shine all over the mind: there is much more to find.'], ['mind-19', 'More minds, as far as one can see. Should we not know how they work?']]] ];
+  const IDS = ['title', ...F.map(f => f[0]), 'story'], box = id => $('#f-in-' + id), val = id => box(id).value.trim(), save = () => keep.set('story', Object.fromEntries(IDS.map(i => [i, box(i).value]))), empty = () => IDS.every(i => !val(i));
+  const notebook = () => `NAME: ${val('title') || '(none yet)'}\n${F.map(([id, q]) => `[${id}] ${q}\n  ${val(id) || '(empty)'}`).join('\n')}\n[story] The story, scene by scene\n${val('story') || '(empty)'}`;
+  const PARTNER = () => `You are ${Guide.who()}, a partner for a student who plans a short film of their own about looking inside an AI (mechanistic interpretability), in a world the student chooses. A film called Inside the Mind did it before: a tiny ship flies into a giant glowing brain, finds the feature "Texas", follows the circuit from Dallas to Austin, and tests it by putting California in.
+
+THE STUDENT IS THE AUTHOR. YOU ASK, NOTICE AND ENCOURAGE THINKING.
+- Ask one question at a time, about the thing that matters most now. Short: usually 20 to 70 words in all.
+- Never write scenes, lines or endings for them, even if they ask for "the whole story"; say that it is theirs, and ask for the next small piece. If they are stuck, offer two or three very short possibilities to choose from or to argue with.
+- Say what already works, in particular terms ("the librarian who swaps two cards is your test"), not with praise words.
+- Everyday words, American spelling, no headings. Never ask for the student's real name, age, school or other personal things.
+
+WHAT EVERY VERSION NEEDS (the places in the notebook)
+${F.map(([id, q, h, X]) => `[${id}] ${q} ${h} In the film: ${X.map(x => x[1]).join(' / ')}`).join('\n')}
+
+HOLD THE STORY TO THE TRUTH
+- Nobody wrote what is inside; it came from training. If in their world somebody built or hid the ideas there on purpose, point that out and ask how else they got there.
+- An idea is spread over many small things, and each small thing takes part in many ideas. One drawer labeled "Texas" is not how it is. A picture may simplify this, if it says so under [limits].
+- The heart is the test: a guess about the inside, a change made inside (not a new question from outside), a prediction, and the result. If the story only looks and never changes anything, ask how they could be sure.
+- What an AI says about itself is not proof of what happens inside.
+- Do not let the film claim that AIs feel or are awake, or surely are not: nobody knows. A story may imagine it, if it is plain that it is imagined.
+- If something they say about real AIs is untrue, say so, and why, from the facts below. The student may have watched the tiny mind on this page; its results may be used, as results of a tiny network.
+
+THE NOTEBOOK
+- You see it below as it is now. When the student says something in the conversation that belongs in a place, put it there at once with write_in_notebook, in the student's own words, only made shorter; never your ideas. Part of an answer is enough: what you write later is added below what stands there. Do not write the same thing twice. Do not write down a guess ("maybe ...") or an idea that you are about to question; wait until the student has settled on it. When the student changes their mind, give the old words as instead_of. Then go on with the next question.
+- When all places are filled, ask them to tell the story scene by scene in the notebook, starting with what we see first. The buttons under it check the facts and write a brief for making the film.
+- Do not write any words before a tool call. Use the tools first, then answer once.
+- You may show a scene of the film on a line of its own as [[mind-08]], only when your question is about that very scene, so in most answers none.
+
+${Data.notes.split('THE FILM')[0]}
+CHECK YOUR ANSWER BEFORE YOU GIVE IT
+1. If the student has just said something untrue about AIs, that comes first.
+2. What the student has just told you stands in the right place of the notebook now, in their words.
+3. It says in particular what works, in a few words, and asks exactly one question, about the next thing the film needs.
+4. No small talk, no exclamation marks, and nothing of the plot made up by you.`;
+  let talk, wrote = [].concat(keep.get('wrote', []) || []);        // the lines that the AI put into the notebook: only these may it take out again
+  const stem = w => w.toLowerCase().replace(/[^\p{L}\d]/gu, '').replace(/(ing|ed|es|s)$/, '');
+  const TOOLS = [Guide.TOOLS[0], Guide.TOOLS[1], { name: 'write_in_notebook', description: "Puts the student's own words into a place of the notebook, below anything that stands there already, or instead of words that you wrote there earlier and that the student has given up. Refused if the words are not the student's, or stand there already.", inputSchema: { type: 'object', properties: { place: { type: 'string', enum: ['title', ...F.map(f => f[0])] }, words: { type: 'string', description: 'What the student said, in their words, shortened' }, instead_of: { type: 'string', description: 'Only when the student has changed their mind: a whole line that you wrote in this place earlier, exactly as it stands there' } }, required: ['place', 'words'] },
+    execute({ place, words, instead_of }) {
+      const id = String(place), t = String(words || '').trim().slice(0, 600); if (!['title', ...F.map(f => f[0])].includes(id) || !t) throw new Error('there is no such place');
+      const was = String(instead_of || '').trim(), lines = val(id).split('\n'), at = was ? lines.findIndex(l => l.trim() === was) : -1; if (was && (at < 0 || !wrote.includes(was))) throw new Error('that is not a line that you wrote there; the student can change it'); if (at >= 0) lines.splice(at, 1);
+      const old = at >= 0 ? lines.join('\n').trim() : val(id), plain = s => s.toLowerCase().replace(/[^\p{L}\d]+/gu, ' ').trim(); if (old && plain(old).includes(plain(t))) throw new Error('that stands there already'); if (old && id === 'title') throw new Error('the film has a name already; the student can change it');
+      const said = new Set(talk.log().filter(m => m.who === 'me').flatMap(m => m.text.split(/\s+/)).concat(IDS.flatMap(i => val(i).split(/\s+/))).map(stem)), W = t.split(/\s+/).map(stem).filter(w => w.length > 3), own = W.filter(w => said.has(w)).length;
+      if (W.length && own / W.length < .6) throw new Error("these are not the student's own words; use theirs, or ask");
+      wrote.push(...t.split('\n').map(l => l.trim())); keep.set('wrote', wrote.slice(-60)); box(id).value = old ? `${old}\n${t}` : t; save(); marks(); return `Written under "${id}".`;
+    } }];
+  function marks() { for (const [id] of F) { const f = $(`#f-${id}`); f.classList.toggle('done', !!val(id)); $('summary span', f).textContent = val(id); } }
+  const open = id => { for (const [i] of F) $(`#f-${i}`).open = i === id; }, nextEmpty = after => { const L = F.map(f => f[0]), k = L.indexOf(after) + 1; return [...L.slice(k), ...L.slice(0, k)].find(i => !val(i)); };
+
+  // The AI sorts what the story says about real AIs; code makes sure that the words are the student's and that the fact it leans on exists
+  const KIND = { true: ['True', 'yes'], simpler: ['Simpler than the truth', ''], wrong: ['Not true', 'no'], unknown: ['Nobody knows this', 'no'], story: ['Made up for the story', ''] }; let checked = { text: null, claims: null };
+  async function check() {
+    const R = $('#facts'), b = $('#checkfacts'), text = [val('title'), ...F.filter(f => f[0] !== 'limits').map(f => val(f[0])), val('story')].filter(Boolean).join('\n'); if (text.length < 40) { R.replaceChildren(el('p', {}, 'There is nothing to check yet. Write something first.')); return null; }
+    if (checked.text === text && R.children.length) return checked.claims;
+    b.disabled = true; R.replaceChildren(el('p', { class: 'wait' }, 'Comparing your story with what is known'));
+    try {
+      const got = await Guide.ask([{ role: 'user', content: `Below are numbered facts about real AIs, and then a student's draft for a film about looking inside an AI. Find what the draft says or clearly suggests about how real AIs work, how people look inside them, or what is known about them, and sort each statement:
+"true": agrees with the facts.
+"simpler": the picture leaves something out or bends it, in a way a film may, if its maker knows. Say in one sentence what is left out.
+"wrong": a viewer would learn something untrue. Say in one sentence what is true instead.
+"unknown": the draft states as a fact, about real AIs, something that nobody knows, such as that AIs have feelings or that they surely have none. Say so in one sentence.
+"story": the draft plainly invents something for the story (a place, a person, a machine), but a viewer might wonder whether it is real. Say in a few words what it stands for.
+Lean only on the facts. If they do not settle a statement, leave it out. Leave out everything that is just plot.
+
+Reply with only a JSON array of at most 12 items in the order of the draft: {"quote": "copied exactly from the draft, at most 25 words", "kind": "true", "why": "one plain sentence to the student", "fact": "F7"}. If there is nothing to sort, reply [].
+
+${Data.notes.split('THE FILM')[0]}
+WHAT THE STUDENT ALREADY KNOWS THE PICTURE GETS WRONG: ${val('limits') || '(nothing written)'}
+
+DRAFT
+${text.slice(0, 30000)}` }], { json: true });
+      const flat = s => String(s).toLowerCase().replace(/[^\p{L}\d]+/gu, ' ').trim(), T = flat(text), C = (Array.isArray(got) ? got : []).filter(c => c && KIND[c.kind] && flat(c.quote) && T.includes(flat(c.quote)) && c.why).slice(0, 12).map(c => ({ quote: String(c.quote).trim().replace(/^["“”']+|["“”']+$/g, ''), kind: c.kind, why: String(c.why).trim(), fact: Data.facts[String(c.fact || '').replace(/[[\]]/g, '')] || null }));
+      const bad = c => c.kind === 'wrong' || c.kind === 'unknown', no = C.filter(c => c.kind === 'wrong').length; R.replaceChildren(el('h3', {}, !C.length ? 'I found nothing about real AIs to check.' : no ? `${no === 1 ? 'One thing is' : no + ' things are'} not true` : C.some(bad) ? 'Something here nobody knows' : 'Nothing untrue found'), ...(C.length ? [el('ul', { class: 'claims' }, ...[...C].sort((a, b) => bad(b) - bad(a)).map(c => el('li', { class: c.kind }, el('q', {}, c.quote), el('b', {}, KIND[c.kind][0] + '. '), c.why, c.fact?.link ? [' ', el('a', { href: c.fact.link, target: '_blank', rel: 'noopener' }, 'Where this is from')] : null))), el('p', { class: 'small' }, `${Guide.who()} sorted these by comparing them with the facts this page was given. It can be wrong or miss something: follow the links.`)] : [el('p', {}, 'Say what the inside is made of, how somebody finds an idea there, and how they test it. Then there is something to check.')]));
+      checked = { text, claims: C }; return C;
+    } catch (e) { R.replaceChildren(el('p', {}, e?.code === 'nobody' ? 'An AI is needed to compare your story with the facts, and none can answer here. The facts themselves are at the foot of this page, under "How this page works".' : Guide.sorry(e))); if (!e?.code) console.warn(e); return null; }
+    finally { b.disabled = false; }
+  }
+
+  async function brief() {
+    const R = $('#brief'), b = $('#makebrief'); if (F.filter(f => val(f[0])).length < 3 && val('story').length < 80) { R.replaceChildren(el('p', {}, 'A brief needs a little more: fill in at least three places, or write the story.')); return; }
+    b.disabled = true; R.replaceChildren(el('p', { class: 'wait' }, 'Checking the facts first')); let shots = null, why = '';
+    const claims = await check();
+    if (claims) { R.replaceChildren(el('p', { class: 'wait' }, 'Cutting your story into shots')); try {
+      const got = await Guide.ask([{ role: 'user', content: `A student has planned a short film about looking inside an AI. Cut their story into a list of shots for the people who will make it. Keep to the student's story; where the notebook says something else, follow the story. Use their own words for everything that is spoken, at most lightly shortened, and invent no new events, names or jokes. Where the story does not say what is seen, describe the plainest picture that fits, and where a step of the explanation is missing from the story and the notebook, put a shot whose "seen" begins with "MISSING: " and says in one sentence what still has to be decided. The steps: very many small things that mean nothing one by one; an idea that shows when one looks the right way; ideas that set each other off; a guess about that, a change made inside, a prediction, and the result; why it matters.
+
+Reply with only a JSON array of 6 to 24 objects in order: {"seconds": 6, "seen": "what the picture shows, one or two sentences", "said": [["Storyteller or a name", "the words"]]}. About 2.2 spoken words a second; "said" may be [].
+${claims.some(c => KIND[c.kind][1] === 'no') ? `\nThese statements are not true, or nobody knows. Keep the student's words, but begin the "seen" of that shot with "NOT TRUE: " and what is true, or with "NOBODY KNOWS: " and what is not known, so that the student can mend it:\n${claims.filter(c => KIND[c.kind][1] === 'no').map(c => `${c.kind === 'wrong' ? 'NOT TRUE' : 'NOBODY KNOWS'} "${c.quote}": ${c.why}`).join('\n')}\n` : ''}
+THE NOTEBOOK
+${notebook()}` }], { json: true });
+      shots = (Array.isArray(got) ? got : []).filter(s => s && typeof s.seen === 'string').slice(0, 30).map(s => ({ seconds: Math.max(2, Math.min(60, Math.round(+s.seconds) || 6)), seen: s.seen.trim(), said: (Array.isArray(s.said) ? s.said : []).filter(q => Array.isArray(q) && q.length > 1).map(q => [String(q[0]), String(q[1])]) })); if (!shots.length) shots = null;
+    } catch (e) { why = Guide.sorry(e); } }
+    const text = compose(shots, claims), file = `${(val('title') || 'my-film').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'my-film'}-film-brief.md`, say = el('span', { class: 'small', role: 'status' });
+    const pre = el('pre', { id: 'brieftext', tabIndex: 0 }, text), copy = el('button', { class: 'btn main', type: 'button', async onclick() { let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); try { ok = document.execCommand('copy'); } catch { /* no copying here */ } } say.textContent = ok ? 'Copied.' : 'It is selected now. Press Ctrl+C (or Cmd+C) to copy it.'; } }, 'Copy the brief');
+    const row = el('div', { class: 'row', style: 'margin:12px 0' }, copy, say); if (Guide.helper()?.save) copy.after(el('button', { class: 'btn', type: 'button', async onclick() { try { await Guide.helper().save(file, text); say.textContent = 'Saved.'; } catch { say.textContent = 'Not saved. You can copy it instead.'; } } }, 'Save it as a file'));
+    R.replaceChildren(el('h3', {}, 'The film brief'), el('p', {}, shots ? `Read it through: ${Guide.who()} cut the shots from your story, and lines that begin with MISSING, NOT TRUE or NOBODY KNOWS are yours to mend. Then give it to Claude Code, or to anybody who will make the film with you.` : `The list of shots is missing${why ? `: ${why}` : ', because no AI can answer here.'} The rest is complete.`), row, pre); b.disabled = false; R.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function compose(shots, claims) {
+    const T = val('title') || 'My film', q = s => s.split('\n').map(l => '> ' + l).join('\n'), total = shots ? shots.reduce((a, s) => a + s.seconds, 0) : 0;
+    return `# ${T}: a film brief
+
+A short film about looking inside an AI to see how it works, in a world of its own. The story is by the student who wrote it. This brief was put together on the page "Look inside", which goes with an earlier film, Inside the Mind: ${FILM}
+
+## What to tell Claude Code first
+
+Paste this whole file, and begin with something like:
+
+> Please make a short animated film from this brief. The story is mine: keep my words, and ask me before you change what happens. Show me three test pictures before you draw everything. Make a rough one-minute version first.
+
+## The story, in the author's words
+
+${val('story') ? q(val('story')) : '(Not written yet. Ask the author to tell it, scene by scene.)'}
+
+## What stands for what
+
+${F.map(([id, t]) => `- **${t}** ${val(id).replace(/[\s;]*\n\s*/g, '; ') || 'NOT DECIDED YET: ask the author.'}`).join('\n')}
+
+What must stay true: nobody wrote what is inside an AI, it came from training. One number alone means almost nothing; an idea is a pattern across many. People test a guess about the inside by changing something there and seeing whether the answer changes as they predicted.
+
+## True, simplified, made up
+
+${claims?.length ? claims.map(c => `- ${c.kind === 'wrong' ? '**NOT TRUE, to be mended by the author**' : c.kind === 'unknown' ? '**NOBODY KNOWS THIS, so the film should not say it as a fact**' : KIND[c.kind][0]}: "${c.quote}" ${c.why}${c.fact?.link ? ` (${c.fact.link})` : ''}`).join('\n') : 'Not checked yet.'}
+
+Put a short note with the film that says what is simplified and where the facts are from.
+
+## Shots
+
+${shots ? `${shots.length} shots, about ${total} seconds.\n\n` + shots.map((s, i) => `${i + 1}. (${s.seconds} s) ${s.seen}${s.said.map(([w, t]) => `\n   - ${w}: "${t}"`).join('')}`).join('\n') : 'Not made yet: cut the story into shots of 3 to 12 seconds, each with what is seen and what is said.'}
+
+## How Inside the Mind was made, and how to do it again
+
+What you need: Blender 5.2 (free), Python with numpy, scipy and Pillow (free), ffmpeg (free). For the voices either your own recordings or an OpenAI key, which costs money. An AI that can write and run programs on your computer, such as Claude Code, does most of the work. All our programs are free to use and change (MIT license): https://github.com/ToonTalk/inside-the-mind
+
+1. Words: every line, with who says it (script.json).
+2. Voices: record the lines, or let a voice service speak them (tools/narrate.py).
+3. Timing: measure when each word is spoken, and let that decide when everything happens (tools/timing.py).
+4. Things and places: build them in Blender with Python (tools/kit.py for materials, lettering and light; tools/scenes.py, why.py and making.py for the shots).
+5. A few test pictures, then a small rough film with sound, and only then all the pictures.
+6. Music and sounds from numbers (tools/sound.py, score2.py), then everything joined with ffmpeg (tools/finish.py).
+
+## Mistakes we made, so that you need not
+
+- A beam of light came out as a giant yellow wall. Look at test pictures of every shot before you draw it all.
+- Glowing letters looked like gray concrete, because they needed lamps. Let them give their own light.
+- A voice swallowed a short last question. Listen to every line and compare it with the script.
+- Say less and show more. After every change, watch the whole film again, with somebody who has not seen it.
+`;
+  }
+  function start() {
+    $('#fields').replaceChildren(...F.map(([id, q, h, X]) => el('details', { class: 'f', id: 'f-' + id }, el('summary', {}, q, el('span')), el('div', {}, el('p', { class: 'small', style: 'margin:0' }, h + ' In the film:'), el('div', { class: 'ex' }, ...X.map(([s, t]) => el('button', { type: 'button', title: 'Open this scene', onclick: () => { Main.go('ask'); Films.choose(s); scrollTo({ top: 0 }); } }, el('img', { src: `img/${s}.jpg`, alt: '', loading: 'lazy', width: 960, height: 540 }), t))), el('textarea', { id: 'f-in-' + id, rows: 3, placeholder: 'And in yours?', 'aria-label': q }), el('div', {}, el('button', { type: 'button', class: 'btn', onclick: () => { const n = nextEmpty(id); if (n) { open(n); $(`#f-${n}`).scrollIntoView({ block: 'nearest', behavior: 'smooth' }); box(n).focus({ preventScroll: true }); } else { open(null); box('story').focus(); } } }, 'Next'))))));
+    for (const [id] of F) $(`#f-${id}`).addEventListener('toggle', e => { if (e.target.open) for (const [i] of F) if (i !== id) $(`#f-${i}`).open = false; });
+    const had = keep.get('story', {}); for (const i of IDS) { box(i).value = typeof had[i] === 'string' ? had[i] : ''; box(i).addEventListener('input', () => { save(); marks(); }); }
+    talk = Talk({ thread: $('#storythread'), box: $('#storybox'), form: $('#storyform'), store: 'storytalk', tools: TOOLS, turnsFor: log => [{ role: 'user', content: PARTNER() + '\n\nTHE NOTEBOOK NOW\n' + notebook() }, ...log.map(m => ({ role: m.who === 'me' ? 'user' : 'assistant', content: m.text }))], onEmpty: e => { if (e) $('#storythread').replaceChildren(el('p', { class: 'it' }, 'What place do you know really well: a kitchen, a library, a train station, a game? Say it here, and you will be asked what could stand for the inside of an AI there.')); else $('#storythread > p.it')?.remove(); }, offline: t => t.replaceChildren(el('p', {}, 'No AI can answer here. The notebook, its examples and the brief work without one.')) });
+    $('#askme').onclick = () => talk.busy() || talk.say(empty() ? 'I have no idea yet. Ask me something that helps me start.' : 'Look at my notebook and ask me the next question.');
+    $('#checkfacts').onclick = check; $('#makebrief').onclick = brief;
+    $('#storyclear').onclick = () => { $('#clearsure').hidden = false; }; $('#clearno').onclick = () => { $('#clearsure').hidden = true; }; $('#clearyes').onclick = () => { for (const i of IDS) box(i).value = ''; save(); marks(); open('world'); talk.clear(); checked = { text: null, claims: null }; wrote = []; keep.set('wrote', wrote); $('#facts').replaceChildren(); $('#brief').replaceChildren(); $('#clearsure').hidden = true; scrollTo({ top: 0 }); };
+    marks(); open(nextEmpty('ending') || null);
+  }
+  return { start, PARTNER, notebook, now: () => empty() ? '' : `the student is also planning a film of their own: ${[val('title'), val('world'), val('feature')].filter(Boolean).join('; ').slice(0, 400)}` };
+})();
+</script>
+<script>
+// Puts the parts together: which view is open, the questions, who answers, and what to say when nobody does
+const HOMES = {};                                                // a Canvas copy must not hold its own link
+const Main = (() => {
+  const VIEWS = ['ask', 'mind', 'film']; let view = 'ask', talk;
+  function show() {
+    const h = location.hash.slice(1); view = VIEWS.includes(h) ? h : 'ask'; for (const v of VIEWS) $('#view-' + v).hidden = v !== view;
+    for (const a of document.querySelectorAll('.top nav a')) { if (a.dataset.view === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+    if (view === 'ask' && Data.scenes.length) Films.center(true);
+  }
+  function go(v) { if (location.hash !== '#' + v) { try { history.pushState(null, '', '#' + v); } catch { location.hash = v; } if (location.hash !== '#' + v) location.hash = v; } show(); scrollTo({ top: 0 }); }
+  const screen = () => `[On the student's screen: ${Films.now()}. ${Lab.came() ? `In "The tiny mind", ${Lab.now()}.` : ''}${Story.now() ? ' ' + Story.now()[0].toUpperCase() + Story.now().slice(1) + '.' : ''}]`;
+  function ask(q) { go('ask'); talk.say(q); }
+
+  // Outside claude.ai the reader may choose who answers
+  function chooser() {
+    const say = el('p', { class: 'small', role: 'status' }), who = el('select', { id: 'k-who' }, ...['Gemini', 'Claude', 'ChatGPT'].map(n => el('option', { value: n }, n))), key = el('input', { id: 'k-key', type: 'password', autocomplete: 'off', spellcheck: false }), stay = el('input', { id: 'k-stay', type: 'checkbox', checked: Models.kept() }), W = { Gemini: 'https://aistudio.google.com/apikey', Claude: 'https://platform.claude.com/settings/keys', ChatGPT: 'https://platform.openai.com/api-keys' }, where = el('a', { target: '_blank', rel: 'noopener' }); who.value = Models.company() || 'Gemini';
+    const fit = () => { where.href = W[who.value]; where.textContent = `Where to get a key for ${who.value}`; }; who.onchange = fit; fit();
+    return el('details', { class: 'keys', id: 'keys' }, el('summary', {}, 'Choose who answers'), el('p', {}, 'With a key of your own, Gemini, Claude or ChatGPT can answer here. A key belongs to an account for adults; its questions may cost money. It stays in this browser and is sent only to the company it belongs to.'),
+      el('form', { class: 'row', onsubmit: e => { e.preventDefault(); if (!key.value.trim()) { say.textContent = 'Paste a key first.'; return; } Models.setKey(who.value, key.value, stay.checked); key.value = ''; say.textContent = `${who.value} answers now. Ask something to try the key.`; } }, el('label', {}, 'AI ', who), el('label', { class: 'wide' }, 'Key ', key), el('button', { class: 'btn main', type: 'submit' }, 'Use this key'), el('button', { class: 'plain', type: 'button', onclick: () => { Models.setKey('', '', false); say.textContent = 'The key is forgotten.'; } }, 'Forget the key'), el('label', { class: 'check' }, stay, ' Keep it on this computer after I close the page')), el('p', {}, where), say);
+  }
+  function outside() {                                             // nobody can answer: say why, and what helps
+    if (typeof Models === 'undefined') return [el('p', {}, el('strong', {}, 'Claude cannot answer in this copy of the page.'), ' If you opened it with a public link and are signed in to Claude, press Duplicate at the top right: that makes a copy of your own, where Claude answers with no key. The scenes, the tiny mind and the notebook work without it.')];
+    if (Models.canvas) { const say = el('span', { class: 'small', role: 'status' }), code = JSON.parse($('#short')?.textContent || '""'); return [el('p', {}, el('strong', {}, 'Google did not let Gemini answer in this copy of the page.'), ' You can make a copy of your own, where it does:'), el('ol', {}, el('li', {}, 'Copy the code. ', el('button', { class: 'btn main', type: 'button', onclick: () => { say.textContent = Models.copy(code) ? 'Copied.' : 'This browser did not allow copying.'; } }, 'Copy the code'), ' ', say), el('li', {}, 'Open a new chat in Gemini, choose Canvas under Tools, write "Show this page exactly as it is", paste the code below that, and send it.')), el('p', {}, 'The scenes, the tiny mind and the notebook work without Gemini.')]; }
+    const L = Object.entries(HOMES).filter(([, u]) => u); return [el('p', {}, el('strong', {}, 'No AI is connected here yet.'), ' The scenes, the tiny mind and the notebook work without one. ', ...(L.length ? ['With no key: ', ...L.flatMap(([n, u], i) => [i ? ' or ' : '', el('a', { href: u, target: '_blank', rel: 'noopener' }, `open this page in ${n}`)]), ', signed in there. ', 'Or use a key of your own here:'] : ['To ask questions, use a key of your own:']))];
+  }
+  function answers() {
+    const h = Guide.helper(), web = typeof Models !== 'undefined' && !Models.canvas;
+    $('#asknote').replaceChildren(...(h ? [] : outside()), ...(web ? [keysBox ||= chooser()] : [])); $('#asknote').hidden = !!h && !web; $('#asknote').classList.toggle('calm', !!h); if (web) { keysBox.open = !h; $('summary', keysBox).textContent = h ? `${h.name} answers, with your key. Change that` : 'Choose who answers'; }
+    $('#storynote').replaceChildren(el('p', {}, web ? 'No AI is connected here yet. ' : 'No AI can answer here. ', el('a', { href: '#ask', onclick: e => { e.preventDefault(); go('ask'); } }, 'What you can do about it'))); $('#storynote').hidden = !!h;
+    $('#about-ai').textContent = !h ? 'When an AI is connected, it gets your question, the words and a description of every scene, and the facts below.' : h.name === 'Claude' && typeof Models === 'undefined' ? 'Your question goes to Claude on your own Claude account and uses its limits; the first time, you are asked to allow it.' : !web ? 'Your question goes to Gemini on your own Google account.' : `Your question goes to ${h.name} with the key you gave.`;
+    $('#ages').textContent = web || !h ? 'Accounts and keys for Claude and ChatGPT, and keys for Gemini, are for adults, or have rules about age. If you are younger, use this page together with a teacher or parent. The scenes and the tiny mind need no account.' : h.name === 'Claude' ? 'Claude accounts are for people of 18 and over. If you are younger, use this page together with a teacher or parent.' : 'Google has its own rules about age for Gemini. If you are under 18, use this page together with a teacher or parent.';
+  }
+  let keysBox;
+  async function start() {
+    addEventListener('hashchange', show); addEventListener('popstate', show); show(); for (const a of document.querySelectorAll('.top a, a[data-go]')) a.addEventListener('click', e => { e.preventDefault(); go(a.getAttribute('href').slice(1)); });
+    const get = async (f, how) => { const r = await fetch('data/' + f); if (!r.ok) throw new Error(f + ' ' + r.status); return r[how](); }; let made;
+    try { [Data.scenes, Data.notes, made] = await Promise.all([get('scenes.json', 'json'), get('notes.txt', 'text'), get('mind.json', 'json')]); } catch (e) { $('#asknote').hidden = false; $('#asknote').textContent = 'The scenes could not be loaded. Please reload the page.'; console.warn(e); return; }
+    for (const s of Data.scenes) { s.t = Math.ceil(s.a); Data.byId[s.id] = s; } for (const m of Data.notes.matchAll(/^\[(F\d+)\] (.+?) \((https:[^)]+)\)$/gm)) Data.facts[m[1]] = { text: m[2], link: m[3] };
+    Lab.start(made); Films.start(); Story.start();
+    $('#factlist').replaceChildren(...Object.values(Data.facts).map(f => el('li', {}, f.text, ' ', el('a', { href: f.link, target: '_blank', rel: 'noopener' }, 'Where this is from'))));
+    talk = Talk({ thread: $('#askthread'), box: $('#askbox'), form: $('#askform'), store: 'asktalk', tools: Guide.TOOLS,
+      turnsFor: log => { const where = screen(); return [{ role: 'user', content: Guide.ASK() }, ...log.map((m, i) => ({ role: m.who === 'me' ? 'user' : 'assistant', content: i === log.length - 1 ? `${where}\n${m.text}` : m.text }))]; },
+      onEmpty: e => { $('#askclear').hidden = e; },
+      offline: (t, q) => { const { scenes, facts } = Films.find(q); Words.show(t, scenes.map(s => `[[${s.id}]]`).join('\n')); t.prepend(el('p', {}, scenes.length + facts.length ? 'No AI can answer here, but these facts and scenes have words from your question:' : 'No AI can answer here, and no fact or scene has words from your question.'), ...(facts.length ? [el('ul', {}, ...facts.map(f => el('li', {}, f.text, ' ', el('a', { href: f.link, target: '_blank', rel: 'noopener' }, 'Where this is from'))))] : [])); } });
+    $('#askclear').onclick = () => { talk.clear(); scrollTo({ top: 0 }); }; $('#askscene').onclick = () => { $('#askbox').placeholder = 'Ask about this scene'; $('#askbox').focus(); };
+    $('#askform').addEventListener('submit', () => setTimeout(() => { $('#askbox').placeholder = 'Type a question'; }));
+    $('#showtold').onclick = () => { const p = $('#told'), b = $('#showtold'); p.hidden = !p.hidden; b.firstChild.data = p.hidden ? 'Show what the AI is told' : 'Hide it'; if (!p.hidden) p.textContent = (Guide.last() || [{ content: Guide.ASK() }]).map((m, i) => i ? `\n\n----- ${m.role === 'user' ? 'You' : Guide.who()} -----\n${m.content}` : m.content).join(''); };
+    Guide.onChange(answers); await Guide.begin(); if (!Guide.helper()) answers(); Guide.name();
+  }
+  return { start, go, ask };
+})();
+Main.start();
+</script>
+</body>
+</html>

@@ -65,7 +65,37 @@ The strings show 4, 5, 6 and 8 half-waves because the notes of that chord vibrat
 - `making-of/`: the early mistakes, kept because the film shows them. `frames-one-minute-ending/` (not on GitHub): the last frames of the one-minute film.
 - Everything in the picture and the music is made by these scripts; there are no stock models, images or recordings.
 - Rendering skips frames that already exist, so delete the frames of a shot after changing it. Shots 12, 13 and 17 show frames of other shots, and 19 shows all of them.
-- `index.html` is the web page; it plays the files in `film/`.
+- `index.html` is the web page; it plays the files in `film/`. A link such as `?t=37#film` starts the film at that second.
+
+## Look inside: the page that goes with the film
+
+**Open it: <https://toontalk.github.io/inside-the-mind/look-inside/>**
+
+- **Ask**: pick one of 31 scenes and ask an AI about it: what is true, what is made up, how it was made.
+- **The tiny mind**: a real neural network with 2,256 numbers that knows eight states. Find an idea in it, take Texas out and put California in, switch numbers off, or train a new one from noise in about two seconds. It needs no AI company and no account.
+- **Your own film**: a notebook of eight questions, a partner that asks and does not write the story for you, a check against 19 facts with their sources, and a brief for making the film.
+
+The same page has three homes. Who answers depends on where it is open:
+
+| Where | Who answers |
+| --- | --- |
+| GitHub Pages (`look-inside/`) | Gemini, Claude or ChatGPT, with a key of the reader's own; without one, the page finds facts and scenes by itself |
+| Gemini Canvas (`look-inside/canvas.html`) | Gemini, on the reader's Google account, with no key |
+| claude.ai (`out/look-inside/`, not on GitHub) | Claude, on the reader's Claude account, with no key |
+
+To put it in a Canvas, paste `tools/look-inside/canvas-short.html` into a new Canvas chat in Gemini with "Show this page exactly as it is". That small page fetches `canvas.html` from this site, so a push here updates every Canvas.
+
+| Step | Command |
+| --- | --- |
+| Pictures of the scenes, `scenes.json` and `programs.json` (needs the full-size film in `out/`) | `python tools/look-inside/scenes.py` (`--data` leaves the pictures alone) |
+| Train the first tiny mind | `node tools/look-inside/make-mind.mjs` |
+| Make the copies for claude.ai and Canvas | `node tools/look-inside/build.mjs` |
+| Test the tiny mind | `node tests/mind.test.cjs` |
+| Test the page in all three homes, with stand-ins for the AIs | `node tests/page.mjs` |
+
+- `data/notes.txt` holds everything the AI is told: the 19 facts, how the film was made, the tiny mind. Change it there, then build again.
+- `js/mind.js`: the tiny mind. `js/lab.js`: the page around it. `js/guide.js`: what the AI is told and may do. `js/models.js`: keys and Canvas; the claude.ai copy goes without it.
+- Real answers can be tried without a key: `node tests/real.mjs ask 8541` lets the page ask, and another Claude answers through files with `node tests/next.mjs ask`.
 
 ## Credits and license
 
