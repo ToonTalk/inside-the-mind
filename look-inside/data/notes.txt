@@ -29,7 +29,7 @@ THE FILM
 
 HOW IT WAS MADE
 - The idea came from a person, Ken Kahn, who asked for a film full of computer graphics that explains mechanistic interpretability to a high school student, with a science-fiction theme. Claude, an AI made by Anthropic, wrote the words, the programs and the music.
-- Every picture was drawn by Blender, a free 3D program, following programs written in Python. There are no stock models, photos or recordings. 24 pictures make one second; the whole film has 4,647.
+- Every picture was drawn by Blender, a free 3D program, following programs written in Python. There are no stock models, photos or recordings. 24 pictures make one second; the whole film has 4,767.
 - Order of work: the words came first, then the voices; a program measured when each word is spoken, and pictures and sound follow those times, so a light goes on at the word that names it (timing.py).
 - The ship is stretched balls, tubes and cones (kit.py). The mind is a stack of 25 wavy slices with light in the gaps (scenes.py). The stands, the pipes of light and the swap are in scenes.py; the sum, the chessboard and the other minds in why.py; the Making Of in making.py.
 - The Texas dots lie at different distances along lines of sight that all meet at the camera. From any other spot they look scattered (shot3 in scenes.py, shot15 in making.py).
